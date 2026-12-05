@@ -11,7 +11,7 @@ const PORTIONS: { label: string; factor: number }[] = [
 
 /** The edit form's fields, as text: an empty box means "not known", never zero. */
 type Draft = Record<
-  'description' | 'time' | 'meal_type' | 'kcal' | 'protein_g' | 'carbs_g' | 'added_sugar_g' | 'fat_g' | 'fibre_g' |
+  'description' | 'time' | 'meal_type' | 'kcal' | 'protein_g' | 'carbs_g' | 'added_sugar_g' | 'fat_g' | 'sat_fat_g' | 'fibre_g' |
   'veg_fruit_portions' | 'alcohol_units' | 'candy_portions' | 'savoury_snacks' | 'sugary_drinks', string
 > & { caffeine: boolean };
 
@@ -21,7 +21,7 @@ function draftOf(m: Meal): Draft {
   return {
     description: m.description, time: m.time ?? '', meal_type: m.meal_type ?? '',
     kcal: text(m.kcal), protein_g: text(m.protein_g), carbs_g: text(m.carbs_g), added_sugar_g: text(m.added_sugar_g),
-    fat_g: text(m.fat_g), fibre_g: text(m.fibre_g), veg_fruit_portions: text(m.veg_fruit_portions),
+    fat_g: text(m.fat_g), sat_fat_g: text(m.sat_fat_g), fibre_g: text(m.fibre_g), veg_fruit_portions: text(m.veg_fruit_portions),
     // Shown in units, to one decimal, so a correction is typed the way it is thought of.
     alcohol_units: String(Math.round((m.alcohol_g / GRAMS_PER_UNIT) * 10) / 10),
     candy_portions: String(m.candy_portions), savoury_snacks: String(m.savoury_snacks), sugary_drinks: String(m.sugary_drinks),
@@ -36,7 +36,7 @@ function payloadOf(d: Draft) {
   return {
     description: d.description, time: d.time || null, meal_type: d.meal_type || null,
     kcal: unknownIfEmpty(d.kcal), protein_g: unknownIfEmpty(d.protein_g), carbs_g: unknownIfEmpty(d.carbs_g),
-    added_sugar_g: unknownIfEmpty(d.added_sugar_g), fat_g: unknownIfEmpty(d.fat_g), fibre_g: unknownIfEmpty(d.fibre_g),
+    added_sugar_g: unknownIfEmpty(d.added_sugar_g), fat_g: unknownIfEmpty(d.fat_g), sat_fat_g: unknownIfEmpty(d.sat_fat_g), fibre_g: unknownIfEmpty(d.fibre_g),
     veg_fruit_portions: unknownIfEmpty(d.veg_fruit_portions),
     alcohol_units: zeroIfEmpty(d.alcohol_units), candy_portions: zeroIfEmpty(d.candy_portions),
     savoury_snacks: zeroIfEmpty(d.savoury_snacks), sugary_drinks: zeroIfEmpty(d.sugary_drinks),
@@ -47,7 +47,7 @@ function payloadOf(d: Draft) {
 const NUMBER_FIELDS: { key: keyof Draft; label: string; step: string }[] = [
   { key: 'kcal', label: 'Calories (kcal)', step: '10' }, { key: 'protein_g', label: 'Protein (g)', step: '1' },
   { key: 'carbs_g', label: 'Carbs (g)', step: '1' }, { key: 'added_sugar_g', label: 'Added sugar (g)', step: '1' },
-  { key: 'fat_g', label: 'Fat (g)', step: '1' }, { key: 'fibre_g', label: 'Fibre (g)', step: '1' },
+  { key: 'fat_g', label: 'Fat (g)', step: '1' }, { key: 'sat_fat_g', label: 'Sat. fat (g)', step: '1' }, { key: 'fibre_g', label: 'Fibre (g)', step: '1' },
   { key: 'veg_fruit_portions', label: 'Veg & fruit (portions)', step: '0.5' },
   { key: 'alcohol_units', label: 'Alcohol (units)', step: '0.5' },
   { key: 'candy_portions', label: 'Candy (portions)', step: '0.5' }, { key: 'savoury_snacks', label: 'Savoury snacks', step: '0.5' },

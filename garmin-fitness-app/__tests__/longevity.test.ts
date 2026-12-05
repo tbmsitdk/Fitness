@@ -296,3 +296,18 @@ describe('windowedValue accepts the date shapes the database actually returns', 
     }
   });
 });
+
+// Regression: the longevity card called an hours-based score "Sleep Quality"
+// (7.2 h → 100) while Cardio age used the Garmin sleep score (avg 64), so the
+// two cards looked contradictory. The component scores duration and says so.
+describe('longevity sleep component is labelled as duration', () => {
+  it('scores 7.2 h as full marks, which is duration, not quality', () => {
+    expect(sleepScore(7.2)).toBe(100);
+  });
+  it('never labels the hours score "Sleep Quality"', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../components/charts/LongevityScore.tsx'), 'utf8');
+    expect(src).not.toContain("'Sleep Quality'");
+    expect(src).toContain("label: 'Sleep Duration'");
+  });
+});

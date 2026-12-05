@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -19,16 +19,20 @@ const GRID = 'hsl(240 3.7% 13%)';
 const DEFICIT_COLOR = '#3987e5';
 const SURPLUS_COLOR = '#c98500';
 
-const TRENDS: { key: TotalKey; label: string; unit: string; color: string }[] = [
+const TRENDS: { key: TotalKey; label: string; unit: string; color: string; band?: [number, number]; note?: string }[] = [
   { key: 'kcal',          label: 'Calories in', unit: ' kcal', color: '#3987e5' },
   { key: 'protein_g',     label: 'Protein',     unit: ' g',    color: '#199e70' },
   { key: 'fibre_g',       label: 'Fibre',       unit: ' g',    color: '#c98500' },
+  { key: 'fat_kcal_pct',  label: 'Fat, share of calories', unit: '%', color: '#8a63d2', band: [20, 35],
+    note: 'Shaded: 20–35% of calories, the usual guideline range.' },
+  { key: 'sat_fat_g',     label: 'Saturated fat', unit: ' g',  color: '#b5563a',
+    note: 'Tracked from Dec 2026; earlier days are unknown, not zero. Guideline: under ~10% of calories.' },
   { key: 'added_sugar_g', label: 'Added sugar', unit: ' g',    color: '#d55181' },
 ];
 
 const COLUMNS: { key: keyof HistoryRow; label: string; unit?: string }[] = [
   { key: 'protein_g', label: 'Protein', unit: 'g' }, { key: 'carbs_g', label: 'Carbs', unit: 'g' },
-  { key: 'added_sugar_g', label: 'Added sugar', unit: 'g' }, { key: 'fat_g', label: 'Fat', unit: 'g' }, { key: 'fibre_g', label: 'Fibre', unit: 'g' },
+  { key: 'added_sugar_g', label: 'Added sugar', unit: 'g' }, { key: 'fat_g', label: 'Fat', unit: 'g' }, { key: 'sat_fat_g', label: 'Sat. fat', unit: 'g' }, { key: 'fibre_g', label: 'Fibre', unit: 'g' },
   { key: 'veg_fruit_portions', label: 'Veg & fruit' }, { key: 'evening_kcal_pct', label: 'After 19:00', unit: '%' },
   { key: 'in_between_kcal_pct', label: 'In between', unit: '%' },
   { key: 'alcohol_units', label: 'Alcohol' },
@@ -60,10 +64,12 @@ function Trend({ rows, def, height }: { rows: HistoryRow[]; def: typeof TRENDS[n
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={24} />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v}${def.unit}`, def.label]} />
+            {def.band && <ReferenceArea y1={def.band[0]} y2={def.band[1]} fill={def.color} fillOpacity={0.08} ifOverflow="extendDomain" />}
             <Line type="monotone" dataKey="value" stroke={def.color} strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       )}
+      {def.note && <p className="text-[10px] text-muted-foreground/70">{def.note}</p>}
     </div>
   );
 }

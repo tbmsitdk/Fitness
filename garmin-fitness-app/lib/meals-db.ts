@@ -27,7 +27,7 @@ function toMeal(r: any): Meal {
     meal_type: isMealType(r.meal_type) ? r.meal_type : null,
     description: String(r.description),
     kcal: num(r.kcal), protein_g: num(r.protein_g), carbs_g: num(r.carbs_g), added_sugar_g: num(r.added_sugar_g),
-    fat_g: num(r.fat_g), fibre_g: num(r.fibre_g), veg_fruit_portions: num(r.veg_fruit_portions),
+    fat_g: num(r.fat_g), sat_fat_g: num(r.sat_fat_g), fibre_g: num(r.fibre_g), veg_fruit_portions: num(r.veg_fruit_portions),
     alcohol_g: Number(r.alcohol_g) || 0,
     candy_portions: Number(r.candy_portions) || 0,
     savoury_snacks: Number(r.savoury_snacks) || 0,
@@ -57,11 +57,11 @@ async function insertMeal(c: VercelClient, m: Meal): Promise<void> {
   await c.query(
     `INSERT INTO meals (date, time, description, kcal, protein_g, carbs_g, added_sugar_g, fat_g, fibre_g,
                         veg_fruit_portions, alcohol_g, candy_portions, savoury_snacks, sugary_drinks,
-                        caffeine, ultra_processed, drink_only, no_alcohol_statement, source, meal_type)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+                        caffeine, ultra_processed, drink_only, no_alcohol_statement, source, meal_type, sat_fat_g)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
     [m.date, m.time, m.description, m.kcal, m.protein_g, m.carbs_g, m.added_sugar_g, m.fat_g, m.fibre_g,
      m.veg_fruit_portions, m.alcohol_g, m.candy_portions, m.savoury_snacks, m.sugary_drinks,
-     m.caffeine, m.ultra_processed, m.drink_only, m.no_alcohol_statement, m.source, m.meal_type],
+     m.caffeine, m.ultra_processed, m.drink_only, m.no_alcohol_statement, m.source, m.meal_type, m.sat_fat_g],
   );
 }
 
@@ -82,7 +82,7 @@ async function rederive(c: VercelClient, date: string, complete?: boolean): Prom
           `UPDATE nutrition_logs SET from_meals = FALSE, day_complete = FALSE, meal_count = NULL,
              alcohol_units = NULL, candy_portions = NULL, savoury_snacks = NULL, sugary_drinks = NULL,
              last_food_time = NULL, caffeine_after_14 = NULL, kcal = NULL, protein_g = NULL, carbs_g = NULL,
-             added_sugar_g = NULL, fat_g = NULL, fibre_g = NULL, veg_fruit_portions = NULL,
+             added_sugar_g = NULL, fat_g = NULL, sat_fat_g = NULL, fibre_g = NULL, veg_fruit_portions = NULL,
              evening_kcal_pct = NULL, ultra_processed_pct = NULL, in_between_kcal_pct = NULL, first_food_time = NULL,
              eating_window_h = NULL, updated_at = NOW()
            WHERE date = $1`, [date]);
@@ -99,15 +99,15 @@ async function rederive(c: VercelClient, date: string, complete?: boolean): Prom
        (date, alcohol_units, candy_portions, savoury_snacks, sugary_drinks, last_food_time, caffeine_after_14,
         from_meals, day_complete, meal_count, kcal, protein_g, carbs_g, added_sugar_g, fat_g, fibre_g,
         veg_fruit_portions, evening_kcal_pct, ultra_processed_pct, first_food_time, eating_window_h,
-        in_between_kcal_pct)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+        in_between_kcal_pct, sat_fat_g)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
      ON CONFLICT (date) DO UPDATE SET
        alcohol_units = EXCLUDED.alcohol_units, candy_portions = EXCLUDED.candy_portions,
        savoury_snacks = EXCLUDED.savoury_snacks, sugary_drinks = EXCLUDED.sugary_drinks,
        last_food_time = EXCLUDED.last_food_time, caffeine_after_14 = EXCLUDED.caffeine_after_14,
        from_meals = TRUE, day_complete = EXCLUDED.day_complete, meal_count = EXCLUDED.meal_count,
        kcal = EXCLUDED.kcal, protein_g = EXCLUDED.protein_g, carbs_g = EXCLUDED.carbs_g,
-       added_sugar_g = EXCLUDED.added_sugar_g, fat_g = EXCLUDED.fat_g, fibre_g = EXCLUDED.fibre_g,
+       added_sugar_g = EXCLUDED.added_sugar_g, fat_g = EXCLUDED.fat_g, sat_fat_g = EXCLUDED.sat_fat_g, fibre_g = EXCLUDED.fibre_g,
        veg_fruit_portions = EXCLUDED.veg_fruit_portions, evening_kcal_pct = EXCLUDED.evening_kcal_pct,
        ultra_processed_pct = EXCLUDED.ultra_processed_pct, first_food_time = EXCLUDED.first_food_time,
        eating_window_h = EXCLUDED.eating_window_h, in_between_kcal_pct = EXCLUDED.in_between_kcal_pct,
@@ -115,7 +115,7 @@ async function rederive(c: VercelClient, date: string, complete?: boolean): Prom
     [date, d.alcohol_units, d.candy_portions, d.savoury_snacks, d.sugary_drinks, d.last_food_time, d.caffeine_after_14,
      d.day_complete, d.meal_count, d.kcal, d.protein_g, d.carbs_g, d.added_sugar_g, d.fat_g, d.fibre_g,
      d.veg_fruit_portions, d.evening_kcal_pct, d.ultra_processed_pct, d.first_food_time, d.eating_window_h,
-     d.in_between_kcal_pct],
+     d.in_between_kcal_pct, d.sat_fat_g],
   );
 }
 
@@ -212,10 +212,10 @@ export function rescaleMeal(id: number, factor: number): Promise<boolean> {
     const m = scaleMeal(toMeal(rows[0]), factor);
     await c.query(
       `UPDATE meals SET kcal=$2, protein_g=$3, carbs_g=$4, added_sugar_g=$5, fat_g=$6, fibre_g=$7,
-              veg_fruit_portions=$8, alcohol_g=$9, candy_portions=$10, savoury_snacks=$11, sugary_drinks=$12
+              veg_fruit_portions=$8, alcohol_g=$9, candy_portions=$10, savoury_snacks=$11, sugary_drinks=$12, sat_fat_g=$13
        WHERE id=$1`,
       [id, m.kcal, m.protein_g, m.carbs_g, m.added_sugar_g, m.fat_g, m.fibre_g,
-       m.veg_fruit_portions, m.alcohol_g, m.candy_portions, m.savoury_snacks, m.sugary_drinks],
+       m.veg_fruit_portions, m.alcohol_g, m.candy_portions, m.savoury_snacks, m.sugary_drinks, m.sat_fat_g],
     );
     await rederive(c, m.date);
     return true;
@@ -244,11 +244,11 @@ export function updateMeal(id: number, raw: unknown): Promise<boolean> {
     await c.query(
       `UPDATE meals SET time=$2, description=$3, kcal=$4, protein_g=$5, carbs_g=$6, added_sugar_g=$7, fat_g=$8,
               fibre_g=$9, veg_fruit_portions=$10, alcohol_g=$11, candy_portions=$12, savoury_snacks=$13,
-              sugary_drinks=$14, caffeine=$15, ultra_processed=$16, drink_only=$17, meal_type=$18
+              sugary_drinks=$14, caffeine=$15, ultra_processed=$16, drink_only=$17, meal_type=$18, sat_fat_g=$19
        WHERE id=$1`,
       [id, m.time, m.description, m.kcal, m.protein_g, m.carbs_g, m.added_sugar_g, m.fat_g, m.fibre_g,
        m.veg_fruit_portions, m.alcohol_g, m.candy_portions, m.savoury_snacks, m.sugary_drinks,
-       m.caffeine, m.ultra_processed, m.drink_only, m.meal_type],
+       m.caffeine, m.ultra_processed, m.drink_only, m.meal_type, m.sat_fat_g],
     );
     await rederive(c, existing.date);
     return true;

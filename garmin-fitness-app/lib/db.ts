@@ -200,6 +200,7 @@ export async function initializeDatabase() {
       added_sugar_g DECIMAL(6,1),
       fat_g DECIMAL(6,1),
       fibre_g DECIMAL(6,1),
+      sat_fat_g DECIMAL(6,1),
       veg_fruit_portions DECIMAL(4,1),
       alcohol_g DECIMAL(6,1) NOT NULL DEFAULT 0,
       candy_portions DECIMAL(4,1) NOT NULL DEFAULT 0,
@@ -223,6 +224,8 @@ export async function initializeDatabase() {
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS added_sugar_g DECIMAL(6,1)`;
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS fat_g DECIMAL(6,1)`;
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS fibre_g DECIMAL(6,1)`;
+  await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS sat_fat_g DECIMAL(6,1)`;
+  await sql`ALTER TABLE meals ADD COLUMN IF NOT EXISTS sat_fat_g DECIMAL(6,1)`;
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS veg_fruit_portions DECIMAL(4,1)`;
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS evening_kcal_pct SMALLINT`;
   await sql`ALTER TABLE nutrition_logs ADD COLUMN IF NOT EXISTS ultra_processed_pct SMALLINT`;

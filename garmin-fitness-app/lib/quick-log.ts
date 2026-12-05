@@ -41,6 +41,7 @@ export const QUICK_LOG_SCHEMA = {
           carbs_g: { type: 'number' },
           added_sugar_g: { type: 'number', description: 'ADDED sugar only: sweets, desserts, soft drinks, sweetened foods. Not the sugar naturally in fruit, milk or plain starch.' },
           fat_g: { type: 'number' },
+          sat_fat_g: { type: 'number', description: 'Saturated fat in grams, part of fat_g: butter, cheese, cream, fatty meat, coconut, pastry.' },
           fibre_g: { type: 'number' },
           veg_fruit_portions: { type: 'number', description: 'Portions of vegetables and fruit, about 80 g each.' },
           ultra_processed: { type: 'boolean', description: 'True if most of it is ultra-processed: ready meals, fast food, packaged snacks, soft drinks, processed meats.' },
@@ -65,7 +66,7 @@ export const QUICK_LOG_SCHEMA = {
           caffeine: { type: 'boolean', description: 'True if this entry contains caffeine.' },
           drink_only: { type: 'boolean', description: 'True if this entry is only a drink, with no food.' },
         },
-        required: ['date', 'time', 'meal_type', 'description', 'kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'fibre_g',
+        required: ['date', 'time', 'meal_type', 'description', 'kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'sat_fat_g', 'fibre_g',
                    'veg_fruit_portions', 'ultra_processed', 'drinks', 'candy_portions', 'savoury_snacks', 'sugary_drinks',
                    'caffeine', 'drink_only'],
         additionalProperties: false,
@@ -156,7 +157,7 @@ Exercises in the routine:\n${ex}`;
 export const QUICK_LOG_SYSTEM = `You turn one person's quick note or photo into entries for their health log: a meal diary, their exercise routine, and trips. They will see your proposal and confirm it before it is saved.
 
 Meals:
-- Make one entry per meal, snack or drink occasion, with what it was and the portion. Estimate its calories, protein, carbohydrate, added sugar, fat, fibre and vegetable/fruit portions for the portion actually eaten. Use weights or a label when given; otherwise estimate from a typical portion and say in "understood" what you assumed.
+- Make one entry per meal, snack or drink occasion, with what it was and the portion. Estimate its calories, protein, carbohydrate, added sugar, fat, saturated fat, fibre and vegetable/fruit portions for the portion actually eaten. Use weights or a label when given; otherwise estimate from a typical portion and say in "understood" what you assumed.
 - These are estimates and the person knows it. Give your single best figure, not a range, and do not refuse to estimate because a photo is imperfect. If you cannot tell what something is at all, ask in "questions" and leave it out.
 - For alcohol, list each drink with its volume and strength and how many; the app does the unit arithmetic. Read the ABV from a label when you can see one. Include the drink's calories in kcal.
 - candy_portions, savoury_snacks and sugary_drinks are counts for THIS entry, by the definitions below; 0 when the entry has none. A normal meal is not candy or a savoury snack.

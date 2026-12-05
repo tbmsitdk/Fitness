@@ -493,3 +493,4 @@ could not. Before telling the person what a workflow does, read the workflow.
 **What happened:** Fixed `garmin-fitness-app/scripts/garmin_regenerate_tokens.py`, but the workflow ran the stale copy at `scripts/` in the repo root. The run "succeeded", printed a live token blob in the log, and never stored it. Same trap as lesson 11.
 **Fix:** one copy only (root `scripts/` deleted), both workflows point at `garmin-fitness-app/scripts/`, and `__tests__/workflow-paths.test.ts` fails if a root `scripts/` returns, a referenced path is missing, or the regenerate script lacks `store_tokens`.
 **Lesson:** After editing any script, grep the workflows for the path they actually run. Never keep a second copy.
+- npm audit fix --omit=dev prunes devDependencies from node_modules (build then fails: missing tailwindcss). Run plain npm install afterwards.

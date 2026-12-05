@@ -111,20 +111,20 @@ function computeComponents(
     components.push({ label: 'Muscle Mass', score: 0, weight: 20, detail: 'No body composition data', available: false });
   }
 
-  // 4. Sleep quality (15 pts)
+  // 4. Sleep duration (15 pts). Hours, not Garmin's sleep score: quality lives in the sleep score.
   const sleepVals = last30.filter(w => w.sleep_hours != null).map(w => w.sleep_hours as number);
   if (sleepVals.length > 0) {
     const avgSleep = sleepVals.reduce((s, v) => s + v, 0) / sleepVals.length;
     const score = sleepHoursScore(avgSleep);
     components.push({
-      label: 'Sleep Quality',
+      label: 'Sleep Duration',
       score,
       weight: 15,
-      detail: `30-day avg: ${avgSleep.toFixed(1)} h/night`,
+      detail: `30-day avg: ${avgSleep.toFixed(1)} h/night (hours only; quality is the Garmin sleep score)`,
       available: true,
     });
   } else {
-    components.push({ label: 'Sleep Quality', score: 0, weight: 15, detail: 'No sleep data', available: false });
+    components.push({ label: 'Sleep Duration', score: 0, weight: 15, detail: 'No sleep data', available: false });
   }
 
   // 5. Weekly active minutes (15 pts)

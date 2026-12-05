@@ -68,6 +68,8 @@ export interface Meal {
   added_sugar_g: number | null;
   fat_g: number | null;
   fibre_g: number | null;
+  /** Saturated fat. Null on entries logged before it was tracked. */
+  sat_fat_g: number | null;
   veg_fruit_portions: number | null;
   /** Grams of pure alcohol, computed in code from volume and strength. */
   alcohol_g: number;
@@ -83,7 +85,7 @@ export interface Meal {
   source: MealSource;
 }
 
-export const NUTRIENT_FIELDS = ['kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'fibre_g', 'veg_fruit_portions'] as const;
+export const NUTRIENT_FIELDS = ['kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'sat_fat_g', 'fibre_g', 'veg_fruit_portions'] as const;
 export type NutrientField = typeof NUTRIENT_FIELDS[number];
 
 /** Meals at or after this hour count as evening eating. */
@@ -189,6 +191,7 @@ export function deriveDay(date: string, meals: Meal[], complete: boolean): Deriv
     added_sugar_g: total('added_sugar_g'),
     fat_g: total('fat_g'),
     fibre_g: total('fibre_g'),
+    sat_fat_g: total('sat_fat_g'),
     veg_fruit_portions: total('veg_fruit_portions'),
     evening_kcal_pct: share(m => isTime(m.time) && isEvening(m.time), true),
     ultra_processed_pct: share(m => m.ultra_processed, false),
@@ -226,7 +229,7 @@ export function carryOverMeal(row: NutritionLog): Meal | null {
     time: row.last_food_time ?? (row.caffeine_after_14 ? '15:00' : null),
     meal_type: null,
     description: `Logged by hand earlier${parts.length ? `: ${parts.join(', ')}` : ''}`,
-    kcal: null, protein_g: null, carbs_g: null, added_sugar_g: null, fat_g: null, fibre_g: null, veg_fruit_portions: null,
+    kcal: null, protein_g: null, carbs_g: null, added_sugar_g: null, fat_g: null, sat_fat_g: null, fibre_g: null, veg_fruit_portions: null,
     alcohol_g: alcohol * GRAMS_PER_UNIT,
     candy_portions: candy, savoury_snacks: savoury, sugary_drinks: sugary,
     caffeine: row.caffeine_after_14 === true,
@@ -246,7 +249,7 @@ export function carryOverStatement(row: NutritionLog): Meal | null {
 export function noAlcoholStatement(date: string): Meal {
   return {
     date, time: null, meal_type: null, description: 'No alcohol today',
-    kcal: 0, protein_g: 0, carbs_g: 0, added_sugar_g: 0, fat_g: 0, fibre_g: 0, veg_fruit_portions: 0,
+    kcal: 0, protein_g: 0, carbs_g: 0, added_sugar_g: 0, fat_g: 0, sat_fat_g: 0, fibre_g: 0, veg_fruit_portions: 0,
     alcohol_g: 0, candy_portions: 0, savoury_snacks: 0, sugary_drinks: 0,
     caffeine: false, ultra_processed: false, drink_only: true, no_alcohol_statement: true, source: 'text',
   };
@@ -260,7 +263,7 @@ export function scaleMeal(meal: Meal, factor: number): Meal {
     ...meal,
     kcal: meal.kcal == null ? null : Math.round(meal.kcal * f),
     protein_g: s(meal.protein_g), carbs_g: s(meal.carbs_g), added_sugar_g: s(meal.added_sugar_g),
-    fat_g: s(meal.fat_g), fibre_g: s(meal.fibre_g), veg_fruit_portions: s(meal.veg_fruit_portions),
+    fat_g: s(meal.fat_g), sat_fat_g: s(meal.sat_fat_g), fibre_g: s(meal.fibre_g), veg_fruit_portions: s(meal.veg_fruit_portions),
     alcohol_g: round1(meal.alcohol_g * f),
     candy_portions: round1(meal.candy_portions * f), savoury_snacks: round1(meal.savoury_snacks * f),
     sugary_drinks: round1(meal.sugary_drinks * f),
@@ -283,7 +286,7 @@ export function cleanMeal(raw: unknown, date: string): Meal | null {
     description,
     kcal: amount(m.kcal, 6000) === null ? null : Math.round(amount(m.kcal, 6000)!),
     protein_g: amount(m.protein_g, 400), carbs_g: amount(m.carbs_g, 1000), added_sugar_g: amount(m.added_sugar_g, 600),
-    fat_g: amount(m.fat_g, 500), fibre_g: amount(m.fibre_g, 150), veg_fruit_portions: amount(m.veg_fruit_portions, 20),
+    fat_g: amount(m.fat_g, 500), sat_fat_g: amount(m.sat_fat_g, 300), fibre_g: amount(m.fibre_g, 150), veg_fruit_portions: amount(m.veg_fruit_portions, 20),
     alcohol_g: amount(m.alcohol_g, 600) ?? 0,
     candy_portions: amount(m.candy_portions, 40) ?? 0,
     savoury_snacks: amount(m.savoury_snacks, 40) ?? 0,

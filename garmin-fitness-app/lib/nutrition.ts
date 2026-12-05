@@ -45,6 +45,8 @@ export interface NutritionLog {
   added_sugar_g?: number | null;
   fat_g?: number | null;
   fibre_g?: number | null;
+  /** Saturated fat, grams. Null for days logged before it was tracked. */
+  sat_fat_g?: number | null;
   veg_fruit_portions?: number | null;
   /** Share of the day's calories eaten at or after 19:00, 0-100. */
   evening_kcal_pct?: number | null;
@@ -272,6 +274,7 @@ export function coerceNutritionLog(row: Record<string, unknown>): NutritionLog {
     log.added_sugar_g = num(row.added_sugar_g);
     log.fat_g = num(row.fat_g);
     log.fibre_g = num(row.fibre_g);
+    log.sat_fat_g = num(row.sat_fat_g);
     log.veg_fruit_portions = num(row.veg_fruit_portions);
     log.evening_kcal_pct = num(row.evening_kcal_pct);
     log.ultra_processed_pct = num(row.ultra_processed_pct);

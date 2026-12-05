@@ -40,6 +40,7 @@ export function clock(minutes: number): string {
 export const DETAIL_EXPOSURES: DetailExposure[] = [
   { key: 'kcal',                label: 'Calories eaten',          unit: 'kcal', decimals: 0, of: l => num(l.kcal) },
   { key: 'protein_g',           label: 'Protein',                 unit: 'g',    decimals: 0, of: l => num(l.protein_g) },
+  { key: 'sat_fat_g',           label: 'Saturated fat',           unit: 'g',    decimals: 0, of: l => num(l.sat_fat_g) },
   { key: 'fibre_g',             label: 'Fibre',                   unit: 'g',    decimals: 0, of: l => num(l.fibre_g) },
   { key: 'added_sugar_g',       label: 'Added sugar',             unit: 'g',    decimals: 0, of: l => num(l.added_sugar_g) },
   { key: 'veg_fruit_portions',  label: 'Vegetables and fruit',    unit: 'portions', decimals: 1, of: l => num(l.veg_fruit_portions) },

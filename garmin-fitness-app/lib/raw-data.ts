@@ -125,14 +125,14 @@ export function buildRawTables(input: RawDataInput): RawTables {
       ['date', 'weekday', 'alcohol_units', 'candy_portions', 'savoury_snacks', 'sugary_drinks',
        'last_food_time', 'caffeine_after_14', 'day_complete', 'kcal', 'protein_g', 'carbs_g', 'added_sugar_g',
        'fat_g', 'fibre_g', 'veg_fruit_portions', 'evening_kcal_pct', 'ultra_processed_pct', 'in_between_kcal_pct',
-       'first_food_time', 'eating_window_h'],
+       'first_food_time', 'eating_window_h', 'sat_fat_g'],
       rows,
       n => [dateOnly(n.date), weekday(dateOnly(n.date)), n.alcohol_units, n.candy_portions,
             n.savoury_snacks, n.sugary_drinks, n.last_food_time, n.caffeine_after_14,
             // Only a diary day can be complete; a hand-logged day leaves this empty.
             n.from_meals ? n.day_complete === true : null,
             n.kcal, n.protein_g, n.carbs_g, n.added_sugar_g, n.fat_g, n.fibre_g, n.veg_fruit_portions,
-            n.evening_kcal_pct, n.ultra_processed_pct, n.in_between_kcal_pct, n.first_food_time, n.eating_window_h],
+            n.evening_kcal_pct, n.ultra_processed_pct, n.in_between_kcal_pct, n.first_food_time, n.eating_window_h, n.sat_fat_g],
     );
   }
 
@@ -143,11 +143,11 @@ export function buildRawTables(input: RawDataInput): RawTables {
       tables['meals.csv'] = toCsv(
         ['date', 'weekday', 'time', 'meal_type', 'description', 'kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g',
          'fibre_g', 'veg_fruit_portions', 'alcohol_g', 'candy_portions', 'savoury_snacks', 'sugary_drinks',
-         'caffeine', 'ultra_processed'],
+         'caffeine', 'ultra_processed', 'sat_fat_g'],
         rows,
         m => [m.date, weekday(m.date), m.time, m.meal_type, m.description, m.kcal, m.protein_g, m.carbs_g, m.added_sugar_g,
               m.fat_g, m.fibre_g, m.veg_fruit_portions, m.alcohol_g, m.candy_portions, m.savoury_snacks,
-              m.sugary_drinks, m.caffeine, m.ultra_processed],
+              m.sugary_drinks, m.caffeine, m.ultra_processed, m.sat_fat_g],
       );
     }
   }
@@ -200,7 +200,7 @@ export function buildRawTables(input: RawDataInput): RawTables {
 export const DATA_DICTIONARY = `Reading these tables:
 - An EMPTY cell means "not recorded". It never means zero. Do not fill, average in, or count empty cells as 0.
 - nutrition.csv: a 0 was entered deliberately and means "none that day". A day missing from the table was not logged at all and says nothing.
-- nutrition.csv day totals (kcal, protein_g, carbs_g, added_sugar_g, fat_g, fibre_g, veg_fruit_portions, evening_kcal_pct, ultra_processed_pct, eating_window_h) are filled ONLY on days the person confirmed as fully logged (day_complete = 1). On other days they are empty, and must not be read as low intake. last_food_time, first_food_time and eating_window_h are filled only on complete diary days where every entry with food has a time (otherwise empty, because a partial day's last meal is only a lower bound); evening_kcal_pct is the share of calories eaten at or after 19:00; in_between_kcal_pct is the share eaten outside breakfast, lunch and dinner.
+- nutrition.csv day totals (kcal, protein_g, carbs_g, added_sugar_g, fat_g, fibre_g, veg_fruit_portions, evening_kcal_pct, ultra_processed_pct, eating_window_h) are filled ONLY on days the person confirmed as fully logged (day_complete = 1). On other days they are empty, and must not be read as low intake. last_food_time, first_food_time and eating_window_h are filled only on complete diary days where every entry with food has a time (otherwise empty, because a partial day's last meal is only a lower bound); evening_kcal_pct is the share of calories eaten at or after 19:00; in_between_kcal_pct is the share eaten outside breakfast, lunch and dinner. sat_fat_g (nutrition.csv and meals.csv) is saturated fat, part of fat_g; it was only tracked from December 2026, so it is empty before then: unknown, never zero.
 - Energy balance: wellness.csv kcal_burned is the watch's total for the day (resting_kcal + active_kcal), filled only for finished days. A day's net is nutrition.csv kcal minus kcal_burned, and exists only where BOTH are filled (the diary day was complete). Negative = deficit. Both sides are estimates; trust averages over weeks, not single days.
 - meals.csv has one row per meal, snack or drink; meal_type is breakfast, lunch, dinner or in_between (empty when not known). Its amounts are estimates from a description or a photo: good for patterns across weeks, off by a fifth or more on any single meal. Use it for timing and composition; do not sum it into day totals yourself for days that are not complete.
 - wellness.csv dates are the morning the values were read, so sleep and resting HR on a row reflect the night BEFORE. Food, drink and training on day D show up in the row for D+1.

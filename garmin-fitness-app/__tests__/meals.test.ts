@@ -11,7 +11,7 @@ const D = '2026-11-15';
 
 const meal = (over: Partial<Meal> = {}): Meal => ({
   date: D, time: '12:30', meal_type: 'lunch', description: 'Chicken salad',
-  kcal: 500, protein_g: 40, carbs_g: 30, added_sugar_g: 2, fat_g: 20, fibre_g: 8, veg_fruit_portions: 2,
+  kcal: 500, protein_g: 40, carbs_g: 30, added_sugar_g: 2, fat_g: 20, sat_fat_g: 6, fibre_g: 8, veg_fruit_portions: 2,
   alcohol_g: 0, candy_portions: 0, savoury_snacks: 0, sugary_drinks: 0,
   caffeine: false, ultra_processed: false, drink_only: false, no_alcohol_statement: false, source: 'text',
   ...over,
@@ -441,5 +441,19 @@ describe('last food is unknown rather than wrong', () => {
 
   it('never lists the "no alcohol" statement as an untimed entry', () => {
     expect(untimedFood([noAlcoholStatement(D)])).toEqual([]);
+  });
+});
+
+describe('saturated fat', () => {
+  it('sums on a complete day', () => {
+    expect(deriveDay(D, [meal(), meal({ time: '19:00', sat_fat_g: 9.5 })], true).sat_fat_g).toBe(15.5);
+  });
+  it('is unknown, not zero, when any meal predates tracking', () => {
+    expect(deriveDay(D, [meal(), meal({ time: '19:00', sat_fat_g: null })], true).sat_fat_g).toBeNull();
+  });
+  it('is kept by cleanMeal and capped; missing stays null', () => {
+    expect(cleanMeal({ description: 'Butter', sat_fat_g: 12.34 }, D)?.sat_fat_g).toBe(12.3);
+    expect(cleanMeal({ description: 'Butter', sat_fat_g: 9999 }, D)?.sat_fat_g).toBe(300);
+    expect(cleanMeal({ description: 'Old entry' }, D)?.sat_fat_g).toBeNull();
   });
 });

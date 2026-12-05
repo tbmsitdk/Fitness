@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dayStatus, historyAverages, historyRows, trendPoints } from '@/lib/nutrition-history';
+import { dayStatus, fatShare, historyAverages, historyRows, trendPoints } from '@/lib/nutrition-history';
 import type { NutritionLog } from '@/lib/nutrition';
 
 const log = (date: string, over: Partial<NutritionLog> = {}): NutritionLog => ({
@@ -59,5 +59,17 @@ describe('trendPoints', () => {
       { date: '2026-11-13', value: 2200 }, { date: '2026-11-15', value: 1800 },
     ]);
     expect(trendPoints(historyRows(logs), 'fibre_g')).toEqual([{ date: '2026-11-13', value: 30 }]);
+  });
+});
+
+describe('fat share of calories', () => {
+  it('computes fat_g × 9 / kcal as a percent', () => {
+    // 70 g fat on 2100 kcal = 630 kcal = 30%.
+    expect(fatShare(70, 2100)).toBe(30);
+  });
+  it('is unknown when either side is unknown or calories are zero', () => {
+    expect(fatShare(null, 2000)).toBeNull();
+    expect(fatShare(50, null)).toBeNull();
+    expect(fatShare(50, 0)).toBeNull();
   });
 });

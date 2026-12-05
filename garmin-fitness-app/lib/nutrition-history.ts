@@ -14,6 +14,10 @@ export interface HistoryRow {
   carbs_g: number | null;
   added_sugar_g: number | null;
   fat_g: number | null;
+  /** Fat's share of the day's calories (fat_g × 9 / kcal), complete days only. */
+  fat_kcal_pct: number | null;
+  /** Saturated fat. Null on days logged before it was tracked: unknown, not zero. */
+  sat_fat_g: number | null;
   fibre_g: number | null;
   veg_fruit_portions: number | null;
   evening_kcal_pct: number | null;
@@ -21,7 +25,7 @@ export interface HistoryRow {
   alcohol_units: number | null;
 }
 
-export const TOTAL_KEYS = ['kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'fibre_g', 'veg_fruit_portions', 'evening_kcal_pct', 'in_between_kcal_pct'] as const;
+export const TOTAL_KEYS = ['kcal', 'protein_g', 'carbs_g', 'added_sugar_g', 'fat_g', 'fat_kcal_pct', 'sat_fat_g', 'fibre_g', 'veg_fruit_portions', 'evening_kcal_pct', 'in_between_kcal_pct'] as const;
 export type TotalKey = typeof TOTAL_KEYS[number];
 
 /**
@@ -31,6 +35,12 @@ export type TotalKey = typeof TOTAL_KEYS[number];
 export function dayStatus(log: NutritionLog): DayStatus {
   if (!log.from_meals) return 'by_hand';
   return log.day_complete ? 'complete' : 'partial';
+}
+
+/** Percent of calories from fat (9 kcal/g). Null unless both are known and calories are positive. */
+export function fatShare(fat_g: number | null, kcal: number | null): number | null {
+  if (fat_g == null || kcal == null || kcal <= 0) return null;
+  return Math.round(((fat_g * 9) / kcal) * 1000) / 10;
 }
 
 /** One row per logged day, newest first. Totals are passed through only for complete days. */
@@ -45,6 +55,7 @@ export function historyRows(logs: NutritionLog[]): HistoryRow[] {
         meals: l.from_meals ? l.meal_count ?? null : null,
         kcal: total(l.kcal), protein_g: total(l.protein_g), carbs_g: total(l.carbs_g),
         added_sugar_g: total(l.added_sugar_g), fat_g: total(l.fat_g), fibre_g: total(l.fibre_g),
+        fat_kcal_pct: fatShare(total(l.fat_g), total(l.kcal)), sat_fat_g: total(l.sat_fat_g),
         veg_fruit_portions: total(l.veg_fruit_portions), evening_kcal_pct: total(l.evening_kcal_pct),
         in_between_kcal_pct: total(l.in_between_kcal_pct),
         alcohol_units: l.alcohol_units,
