@@ -63,3 +63,14 @@ describe('dashboard layout', () => {
     expect(page).toContain('<QuickLog');
   });
 });
+
+describe('data input form field order', () => {
+  it('puts body water % right after body fat %, before muscle mass', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const src: string = require('fs').readFileSync(require('path').join(__dirname, '../components/DataManager.tsx'), 'utf8');
+    const group = src.slice(src.indexOf("group: 'Body composition (smart scale)'"));
+    const order = ['body_fat_pct', 'body_water_pct', 'muscle_mass_kg'].map(k => group.indexOf(`key: '${k}'`));
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+});

@@ -217,9 +217,9 @@ const MANUAL_FIELD_GROUPS: { group: string; fields: { key: string; label: string
     fields: [
       { key: 'weight_kg',      label: 'Weight (kg)',    step: '0.1' },
       { key: 'body_fat_pct',   label: 'Body fat %',     step: '0.1' },
+      { key: 'body_water_pct', label: 'Body water %',   step: '0.1' },
       { key: 'muscle_mass_kg', label: 'Muscle mass (kg)', step: '0.1' },
       { key: 'bone_mass_kg',   label: 'Bone mass (kg)', step: '0.01' },
-      { key: 'body_water_pct', label: 'Body water %',   step: '0.1' },
       { key: 'visceral_fat',   label: 'Visceral fat',   step: '1'   },
       { key: 'metabolic_age',  label: 'Metabolic age',  step: '1'   },
     ],
