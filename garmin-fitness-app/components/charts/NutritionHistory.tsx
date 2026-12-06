@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 import type { WellnessRecord } from '@/types';
 import type { NutritionLog } from '@/lib/nutrition';
 import { historyAverages, historyRows, trendPoints, type HistoryRow, type TotalKey } from '@/lib/nutrition-history';
+import { benchmarkFor, type BenchmarkInput } from '@/lib/nutrition-benchmarks';
+import { loadSettings } from '@/lib/settings';
 import { describeNet, energyDays, energySummary, type EnergyDay } from '@/lib/energy-balance';
 
 const TOOLTIP_STYLE = { background: 'hsl(240 10% 7%)', border: '1px solid hsl(240 3.7% 13%)', borderRadius: '8px', fontSize: 11 };
@@ -19,14 +21,12 @@ const GRID = 'hsl(240 3.7% 13%)';
 const DEFICIT_COLOR = '#3987e5';
 const SURPLUS_COLOR = '#c98500';
 
-const TRENDS: { key: TotalKey; label: string; unit: string; color: string; band?: [number, number]; note?: string }[] = [
+const TRENDS: { key: TotalKey; label: string; unit: string; color: string }[] = [
   { key: 'kcal',          label: 'Calories in', unit: ' kcal', color: '#3987e5' },
   { key: 'protein_g',     label: 'Protein',     unit: ' g',    color: '#199e70' },
   { key: 'fibre_g',       label: 'Fibre',       unit: ' g',    color: '#c98500' },
-  { key: 'fat_kcal_pct',  label: 'Fat, share of calories', unit: '%', color: '#8a63d2', band: [20, 35],
-    note: 'Shaded: 20–35% of calories, the usual guideline range.' },
-  { key: 'sat_fat_g',     label: 'Saturated fat', unit: ' g',  color: '#b5563a',
-    note: 'Tracked from Dec 2026; earlier days are unknown, not zero. Guideline: under ~10% of calories.' },
+  { key: 'fat_kcal_pct',  label: 'Fat, share of calories', unit: '%', color: '#8a63d2' },
+  { key: 'sat_fat_g',     label: 'Saturated fat', unit: ' g',  color: '#b5563a' },
   { key: 'added_sugar_g', label: 'Added sugar', unit: ' g',    color: '#d55181' },
 ];
 
@@ -42,7 +42,8 @@ const STATUS_LABEL = { complete: 'complete', partial: 'partial', by_hand: 'typed
 const day = (d: string) => format(parseISO(d), 'EEE d MMM');
 const dash = <span className="text-muted-foreground/40">—</span>;
 
-function Trend({ rows, def, height }: { rows: HistoryRow[]; def: typeof TRENDS[number]; height: number }) {
+function Trend({ rows, def, height, bench }: { rows: HistoryRow[]; def: typeof TRENDS[number]; height: number; bench: BenchmarkInput }) {
+  const band = benchmarkFor(def.key, bench);
   const points = trendPoints(rows, def.key).map(p => ({ ...p, label: format(parseISO(p.date), 'd MMM') }));
   const avg = historyAverages(rows).find(a => a.key === def.key)!;
   return (
@@ -64,12 +65,12 @@ function Trend({ rows, def, height }: { rows: HistoryRow[]; def: typeof TRENDS[n
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={24} />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v}${def.unit}`, def.label]} />
-            {def.band && <ReferenceArea y1={def.band[0]} y2={def.band[1]} fill={def.color} fillOpacity={0.08} ifOverflow="extendDomain" />}
+            {band && <ReferenceArea y1={band.low} y2={band.high} fill={def.color} fillOpacity={0.08} ifOverflow="extendDomain" />}
             <Line type="monotone" dataKey="value" stroke={def.color} strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       )}
-      {def.note && <p className="text-[10px] text-muted-foreground/70">{def.note}</p>}
+      {band && <p className="text-[10px] text-muted-foreground/70">{band.note}</p>}
     </div>
   );
 }
@@ -152,6 +153,12 @@ export default function NutritionHistory({ logs, wellness, expanded }: Props) {
   const rows = useMemo(() => historyRows(logs), [logs]);
   const energy = useMemo(() => energyDays(logs, wellness), [logs, wellness]);
   const [showAll, setShowAll] = useState(false);
+  const [sex, setSex] = useState<'male' | 'female'>('male');
+  useEffect(() => { setSex(loadSettings().sex); }, []);
+  const bench = useMemo<BenchmarkInput>(() => {
+    const latest = [...wellness].filter(w => w.weight_kg != null).sort((a, b) => b.date.localeCompare(a.date))[0];
+    return { weightKg: latest?.weight_kg ?? null, sex, avgKcal: historyAverages(rows).find(a => a.key === 'kcal')?.mean ?? null };
+  }, [wellness, rows, sex]);
 
   // The table lists every day that has a diary entry, a hand-typed entry, or a net figure.
   const table = useMemo(() => {
@@ -178,7 +185,7 @@ export default function NutritionHistory({ logs, wellness, expanded }: Props) {
       <EnergyBalance energy={energy} height={expanded ? 240 : 160} />
 
       <div className="grid gap-5 sm:grid-cols-2">
-        {TRENDS.map(t => <Trend key={t.key} rows={rows} def={t} height={expanded ? 200 : 130} />)}
+        {TRENDS.map(t => <Trend key={t.key} rows={rows} def={t} bench={bench} height={expanded ? 200 : 130} />)}
       </div>
 
       <div className="overflow-x-auto">
