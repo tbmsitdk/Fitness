@@ -65,7 +65,7 @@ function Trend({ rows, def, height, bench }: { rows: HistoryRow[]; def: typeof T
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={24} />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v}${def.unit}`, def.label]} />
-            {band && <ReferenceArea y1={band.low} y2={band.high} fill={def.color} fillOpacity={0.08} ifOverflow="extendDomain" />}
+            {band && <ReferenceArea y1={band.low} y2={band.high} fill={def.color} fillOpacity={0.22} stroke={def.color} strokeOpacity={0.7} strokeDasharray="4 3" ifOverflow="extendDomain" />}
             <Line type="monotone" dataKey="value" stroke={def.color} strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
