@@ -1,15 +1,13 @@
 name: Coach Analysis
 
 # Runs queued deep analyses and the monthly review for the fitness app.
+# No schedule, on purpose: it only runs when started by hand or from the app.
 # These take minutes of model time — longer than a Vercel function may live —
 # so they run here and the app only displays the result.
 #
 # Needs one secret the other workflows do not: ANTHROPIC_API_KEY.
 
 on:
-  schedule:
-    - cron: '0 5 1 * *'   # 05:00 UTC on the 1st — the monthly review
-    - cron: '0 6 * * 0'   # 06:00 UTC every Sunday — deep analysis + dashboard cross-check
   workflow_dispatch:
     inputs:
       monthly:
@@ -60,7 +58,7 @@ jobs:
           APP_URL:              ${{ secrets.APP_URL }}
           SYNC_SECRET:          ${{ secrets.SYNC_SECRET }}
           VERCEL_BYPASS_SECRET: ${{ secrets.VERCEL_BYPASS_SECRET }}
-          # Which cron fired decides what gets queued; a manual start queues only what is ticked.
-          ANALYSIS_SCHEDULE:    ${{ (github.event.schedule == '0 5 1 * *' || inputs.monthly) && 'monthly' || (github.event.schedule == '0 6 * * 0' || inputs.weekly) && 'weekly' || '' }}
+          # Manual only: a start queues the ticked review, otherwise just what the app queued.
+          ANALYSIS_SCHEDULE:    ${{ inputs.monthly && 'monthly' || inputs.weekly && 'weekly' || '' }}
           ANALYSIS_EFFORT:      ${{ inputs.effort || 'high' }}
         run: npx tsx scripts/run-analysis.ts

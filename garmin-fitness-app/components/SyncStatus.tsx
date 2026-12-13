@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { formatDistanceToNow, parseISO, addHours, format } from 'date-fns';
+import { formatDistanceToNow, parseISO, format } from 'date-fns';
 
 interface SyncEntry {
   id: number;
@@ -22,19 +22,6 @@ function StatusDot({ status }: { status: 'success' | 'error' }) {
 function timeAgo(iso: string) {
   try { return formatDistanceToNow(parseISO(iso), { addSuffix: true }); }
   catch { return iso; }
-}
-
-function nextSync(lastAt: string): string {
-  try {
-    // Daily sync runs at 4 AM UTC; estimate next run from last sync
-    const last = parseISO(lastAt);
-    const next = addHours(last, 24);
-    const diff = next.getTime() - Date.now();
-    if (diff < 0) return 'overdue — check GitHub Actions';
-    const h = Math.floor(diff / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    return h > 0 ? `in ~${h}h ${m}m` : `in ~${m}m`;
-  } catch { return 'daily at 4 AM UTC'; }
 }
 
 export default function SyncStatus() {
@@ -79,7 +66,7 @@ export default function SyncStatus() {
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">No syncs recorded yet.</p>
           <p className="text-[11px] text-muted-foreground/60">
-            The daily sync runs at 4 AM UTC via GitHub Actions. After the next run, status will appear here.
+            Sync runs via GitHub Actions only when you start it. After a run, status will appear here.
           </p>
         </div>
       )}
@@ -99,8 +86,8 @@ export default function SyncStatus() {
 
             <div className="space-y-0.5">
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Next sync</p>
-              <p className="text-sm font-medium">{nextSync(latest.synced_at)}</p>
-              <p className="text-[10px] text-muted-foreground">Daily at 4 AM UTC</p>
+              <p className="text-sm font-medium">When you start it</p>
+              <p className="text-[10px] text-muted-foreground">No automatic schedule</p>
             </div>
 
             {latest.status === 'success' && (

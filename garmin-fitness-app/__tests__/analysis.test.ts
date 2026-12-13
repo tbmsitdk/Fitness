@@ -265,13 +265,12 @@ describe('scheduled runs', () => {
     expect(WEEKLY_GUARD_DAYS).toBeLessThan(7); // or next Sunday's run would be blocked by last week's
   });
 
-  it('the workflow has one cron for each, and maps each to its own schedule', () => {
-    const wf = readFileSync(join(__dirname, '..', '..', '.github', 'workflows', 'coach-analysis.yml'), 'utf8');
-    for (const cron of ['0 5 1 * *', '0 6 * * 0']) {
-      expect(wf).toContain(`- cron: '${cron}'`);
-      expect(wf).toContain(`github.event.schedule == '${cron}'`);
+  it('nothing runs on a schedule: coach analysis and Garmin sync are started by hand', () => {
+    for (const file of ['coach-analysis.yml', 'garmin-sync.yml']) {
+      const wf = readFileSync(join(__dirname, '..', '..', '.github', 'workflows', file), 'utf8');
+      expect(wf).not.toMatch(/^\s*schedule:/m);
+      expect(wf).not.toContain('cron:');
+      expect(wf).toContain('workflow_dispatch:');
     }
-    expect(wf).toContain("&& 'monthly'");
-    expect(wf).toContain("&& 'weekly'");
   });
 });

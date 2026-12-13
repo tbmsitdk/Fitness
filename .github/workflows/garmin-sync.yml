@@ -1,8 +1,7 @@
 name: Daily Garmin Sync
 
+# No schedule, on purpose: it only runs when started by hand.
 on:
-  schedule:
-    - cron: '0 4 * * *'   # 4 AM UTC — after Garmin devices have synced overnight
   workflow_dispatch:
     inputs:
       sync_days:

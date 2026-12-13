@@ -255,7 +255,7 @@ export default function DeepAnalysis() {
           <p className="text-xs text-muted-foreground">
             The coach runs real statistics on your complete history — every day, not a summary — and reports what holds up,
             how sure it is, and what does not hold up. Ask a question, or leave it empty for the strongest relationships in your data.
-            A deep analysis and a dashboard cross-check also run by themselves every Sunday. Each run costs model time.
+            Nothing runs on a schedule; an analysis runs only when you start it. Each run costs model time.
           </p>
           {coverage && coverage.total > 0 && (
             <p className="text-[11px] text-muted-foreground">
@@ -290,7 +290,7 @@ export default function DeepAnalysis() {
 
       {loaded && runs.length === 0 && !error && (
         <p className="text-xs text-muted-foreground text-center py-6">
-          No analyses yet. The monthly review appears here on the 1st of each month.
+          No analyses yet. Start one above; the monthly review runs only when you start it.
         </p>
       )}
       {runs.map(r => <RunCard key={r.id} run={r} onDelete={remove} />)}
