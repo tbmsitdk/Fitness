@@ -43,3 +43,11 @@ describe('the unused Blob upload route stays gone', () => {
     expect(readFileSync(join(appDir, 'package.json'), 'utf8')).not.toContain('@vercel/blob');
   });
 });
+
+describe('routes that fetched any URL into the database stay gone', () => {
+  it('has no /api/process or /api/process-samples', () => {
+    for (const r of ['process', 'process-samples']) {
+      expect(existsSync(join(__dirname, '..', 'app/api', r, 'route.ts'))).toBe(false);
+    }
+  });
+});
