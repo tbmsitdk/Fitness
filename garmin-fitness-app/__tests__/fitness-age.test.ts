@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { fitnessAgeLabel, huntFitnessAge, huntVo2peak, missingHuntInputs } from '@/lib/fitness-age';
+import { DEFAULT_SETTINGS } from '@/lib/settings';
+import type { WellnessRecord } from '@/types';
+import { fitnessAgeLabel, huntFitnessAge, huntHistory, huntVo2peak, missingHuntInputs } from '@/lib/fitness-age';
 
 describe('HUNT fitness age', () => {
   it('returns the band middle at a published average', () => {
@@ -33,5 +35,23 @@ describe('HUNT non-exercise model (all inputs)', () => {
   });
   it('rejects a waist typed in the wrong unit', () => {
     expect(huntVo2peak({ ...me, waistCm: 35 })).toBeNull();
+  });
+});
+
+describe('HUNT history shows both measures', () => {
+  const settings = { ...DEFAULT_SETTINGS, birthDate: '1969-06-01', waistCm: 97, paFrequency: 2, paIntensity: 5, paDuration: 1.5 };
+  const row = (date: string, vo2max: number | null, resting_hr: number | null) => ({ date, vo2max, resting_hr }) as WellnessRecord;
+  const rows = [row('2026-10-20', 41, 55), row('2026-11-20', 42, 54)];
+
+  it('gives a watch figure and an all-inputs figure for each month', () => {
+    const h = huntHistory(rows, settings, new Date('2026-01-01'));
+    expect(h).toHaveLength(2);
+    expect(h[1]).toMatchObject({ actual: 57, watch: 58 }); // 60-day median of 41 and 42
+    expect(h[1].questionnaire).toEqual(expect.any(Number));
+  });
+  it('keeps the watch line when the questionnaire is unanswered', () => {
+    const h = huntHistory(rows, { ...settings, waistCm: null }, new Date('2026-01-01'));
+    expect(h.map(p => p.questionnaire)).toEqual([null, null]);
+    expect(h[0].watch).not.toBeNull();
   });
 });

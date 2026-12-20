@@ -1,33 +1,21 @@
 'use client';
 import { useMemo } from 'react';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import type { WellnessRecord } from '@/types';
-import { getAge, getAgeAsOf, type UserSettings } from '@/lib/settings';
+import { getAge, type UserSettings } from '@/lib/settings';
 import { INPUT_WINDOW_DAYS, windowedValue } from '@/lib/longevity';
-import { fitnessAgeLabel, huntFitnessAge, huntVo2peak, missingHuntInputs, type HuntInputs } from '@/lib/fitness-age';
+import { fitnessAgeLabel, huntFitnessAge, huntHistory, huntVo2peak, missingHuntInputs, type HuntInputs } from '@/lib/fitness-age';
 import TrendLabel from '@/components/TrendLabel';
 
 const TOOLTIP_STYLE = { background: 'hsl(240 10% 7%)', border: '1px solid hsl(240 3.7% 13%)', borderRadius: '8px', fontSize: 11 };
 const AXIS = { fontSize: 10, fill: 'hsl(240 5% 64.9%)' };
 
-export default function HuntFitnessAge({ wellness, settings, cutoff }: { wellness: WellnessRecord[]; settings: UserSettings; cutoff: Date }) {
+export default function HuntFitnessAge({ wellness, settings, cutoff, height = 260 }: { wellness: WellnessRecord[]; settings: UserSettings; cutoff: Date; height?: number }) {
   const { latest, points } = useMemo(() => {
     const readings = wellness.map(w => ({ date: w.date, value: w.vo2max ?? null }));
     const latest = windowedValue(readings, INPUT_WINDOW_DAYS.vo2max);
-    // One point per month: the median VO2max in the window ending at that month's last reading.
-    const lastOfMonth = new Map<string, string>();
-    for (const r of readings) {
-      const d = r.date.slice(0, 10);
-      if (r.value != null && d > (lastOfMonth.get(d.slice(0, 7)) ?? '')) lastOfMonth.set(d.slice(0, 7), d);
-    }
-    const points = [...lastOfMonth.values()].sort().filter(d => new Date(d) >= cutoff).flatMap(d => {
-      const at = new Date(`${d}T23:59:59`);
-      const upTo = readings.filter(r => r.date.slice(0, 10) <= d);
-      const v = windowedValue(upTo, INPUT_WINDOW_DAYS.vo2max, at.getTime()).value;
-      const f = v == null ? null : huntFitnessAge(v, settings.sex);
-      return f ? [{ label: format(parseISO(d), "MMM ''yy"), fitness: f.age, actual: getAgeAsOf(settings, at) }] : [];
-    });
+    const points = huntHistory(wellness, settings, cutoff).map(p => ({ ...p, label: format(parseISO(p.date), "MMM ''yy") }));
     return { latest, points };
   }, [wellness, settings, cutoff]);
 
@@ -66,39 +54,51 @@ export default function HuntFitnessAge({ wellness, settings, cutoff }: { wellnes
   const garmin = [...wellness].filter(w => w.fitness_age != null).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.fitness_age;
   const diff = age - result.age;
 
+  const hasEstimates = points.some(p => p.questionnaire != null);
+
   return (
-    <div className="space-y-3">
-      {full}
-      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">From your watch&apos;s VO₂max</p>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <p className="text-3xl font-bold font-mono">{fitnessAgeLabel(result)}</p>
-        <p className="text-xs text-muted-foreground">
-          {result.bound ? '' : diff === 0 ? 'the same as your age · ' : `${Math.abs(diff)} yrs ${diff > 0 ? 'younger' : 'older'} than your ${age} · `}
-          VO₂max {Math.round((latest.value as number) * 10) / 10}
-          {latest.stale ? ` (last reading, ${latest.ageDays} days old)` : ' (60-day median)'}
-          {garmin != null ? ` · Garmin says ${garmin}` : ''}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+      <div className="space-y-3">
+        {full}
+        <div className="rounded-md border border-border p-3 space-y-1">
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">From your watch&apos;s VO₂max</p>
+          <p className="text-3xl font-bold font-mono">{fitnessAgeLabel(result)}</p>
+          <p className="text-xs text-muted-foreground">
+            {result.bound ? '' : diff === 0 ? 'The same as your age · ' : `${Math.abs(diff)} yrs ${diff > 0 ? 'younger' : 'older'} than your ${age} · `}
+            VO₂max {Math.round((latest.value as number) * 10) / 10}
+            {latest.stale ? ` (last reading, ${latest.ageDays} days old)` : ' (60-day median)'}
+            {garmin != null ? ` · Garmin says ${garmin}` : ''}
+          </p>
+        </div>
+      </div>
+
+      <div className="lg:col-span-2 space-y-2">
+        {points.length >= 2 ? (
+          <>
+            <TrendLabel label="From watch" unit="yrs" values={points.map(p => p.watch)} />
+            {hasEstimates && <TrendLabel label="All inputs" unit="yrs" values={points.map(p => p.questionnaire)} />}
+            <ResponsiveContainer width="100%" height={height}>
+              <LineChart data={points} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
+                <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
+                <YAxis tick={AXIS} tickLine={false} axisLine={false} domain={['dataMin - 3', 'dataMax + 3']} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Line dataKey="actual" name="Your age" stroke="hsl(240 5% 50%)" strokeDasharray="5 3" dot={false} />
+                <Line dataKey="watch" name="From watch VO₂max" stroke="#22C55E" strokeWidth={2} dot={{ r: 2 }} connectNulls />
+                <Line dataKey="questionnaire" name="All inputs" stroke="#A78BFA" strokeWidth={2} dot={{ r: 2 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground py-6 text-center">The graph appears once there are two months of readings.</p>
+        )}
+        <p className="text-[10px] text-muted-foreground/60 italic">
+          Fitness age is the age at which the average healthy Norwegian {settings.sex === 'male' ? 'man' : 'woman'} has that VO₂max (HUNT, Loe et al. 2013).
+          It measures aerobic fitness, not the ageing of your whole body. The all-inputs history uses your resting heart rate and age at the time,
+          but today&apos;s waist and exercise answers, which are not stored over time. Its formula (Nes et al. 2011) comes from secondary sources.
         </p>
       </div>
-      {points.length >= 2 && (
-        <>
-          <TrendLabel label="Fitness age" unit="yrs" values={points.map(p => p.fitness)} />
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={points} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
-              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
-              <YAxis tick={AXIS} tickLine={false} axisLine={false} domain={['dataMin - 3', 'dataMax + 3']} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Line dataKey="actual" name="Your age" stroke="hsl(240 5% 50%)" strokeDasharray="5 3" dot={false} />
-              <Line dataKey="fitness" name="Fitness age" stroke="#22C55E" strokeWidth={2} dot={{ r: 2 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </>
-      )}
-      <p className="text-[10px] text-muted-foreground/60 italic">
-        The age at which the average healthy Norwegian {settings.sex === 'male' ? 'man' : 'woman'} has your VO₂max (HUNT study, Loe et al. 2013).
-        It measures aerobic fitness, not the ageing of your whole body, and watch VO₂max is an estimate: a few points can move it several years. The all-inputs figure uses the HUNT questionnaire formula (Nes et al. 2011), taken from
-        secondary sources; how activity answers are scored differs between them.
-      </p>
     </div>
   );
 }

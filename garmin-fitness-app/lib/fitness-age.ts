@@ -1,3 +1,7 @@
+import type { WellnessRecord } from '@/types';
+import { getAgeAsOf, type UserSettings } from '@/lib/settings';
+import { INPUT_WINDOW_DAYS, windowedValue } from '@/lib/longevity';
+
 // Fitness age: the age whose average VO2max equals yours.
 // Reference: Loe et al. 2013, PLoS One 8(5):e64319, Table 2 (HUNT3, 3816 healthy
 // Norwegians). Values are placed at the middle of each age band.
@@ -61,4 +65,41 @@ export function missingHuntInputs(i: HuntInputs): string[] {
     (i.paFrequency == null || i.paIntensity == null || i.paDuration == null) && 'the three exercise questions',
     i.restingHr == null && 'resting heart rate (needs a Garmin sync)',
   ].filter((x): x is string => !!x);
+}
+
+export interface HuntPoint {
+  date: string;
+  actual: number;
+  /** Fitness age from the watch's VO2max; null in months without a reading. */
+  watch: number | null;
+  /** Fitness age from the questionnaire model; null until every input is answered. */
+  questionnaire: number | null;
+}
+
+/** One point per month, each using the readings available at that month's last reading. */
+export function huntHistory(wellness: WellnessRecord[], settings: UserSettings, cutoff: Date): HuntPoint[] {
+  const day = (w: WellnessRecord) => w.date.slice(0, 10);
+  const lastOfMonth = new Map<string, string>();
+  for (const w of wellness) {
+    if ((w.vo2max != null || w.resting_hr != null) && day(w) > (lastOfMonth.get(day(w).slice(0, 7)) ?? '')) {
+      lastOfMonth.set(day(w).slice(0, 7), day(w));
+    }
+  }
+  return [...lastOfMonth.values()].sort().filter(d => new Date(d) >= cutoff).flatMap(date => {
+    const at = new Date(`${date}T23:59:59`);
+    const upTo = wellness.filter(w => day(w) <= date);
+    const read = (pick: (w: WellnessRecord) => number | null | undefined, days: number) =>
+      windowedValue(upTo.map(w => ({ date: w.date, value: pick(w) ?? null })), days, at.getTime());
+    const vo2 = read(w => w.vo2max, INPUT_WINDOW_DAYS.vo2max);
+    const rhr = read(w => w.resting_hr, INPUT_WINDOW_DAYS.restingHr);
+    const actual = getAgeAsOf(settings, at);
+    const est = huntVo2peak({
+      sex: settings.sex, age: actual, waistCm: settings.waistCm, restingHr: rhr.stale ? null : rhr.value,
+      paFrequency: settings.paFrequency, paIntensity: settings.paIntensity, paDuration: settings.paDuration,
+    });
+    // A stale reading is not this month's figure: leave the gap.
+    const watch = vo2.value == null || vo2.stale ? null : huntFitnessAge(vo2.value, settings.sex)?.age ?? null;
+    const questionnaire = est ? huntFitnessAge(est.vo2, settings.sex)?.age ?? null : null;
+    return watch == null && questionnaire == null ? [] : [{ date, actual, watch, questionnaire }];
+  });
 }

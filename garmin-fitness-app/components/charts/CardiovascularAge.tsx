@@ -112,9 +112,8 @@ export default function CardiovascularAge({ settings, wellness, activities, cuto
   const deltaText = delta < 0 ? `${Math.abs(delta)} yrs younger` : delta > 0 ? `${delta} yrs older` : 'same as chrono age';
 
   return (
-    // Two columns on wide screens: the scores and factor bars never needed the
-    // full width, and the time series was pushed below the fold for no reason.
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+    // One column: the card sits in a half-width grid cell, where two columns squeezed both.
+    <div>
       <div className="space-y-4">
       <div className="flex gap-4 flex-wrap">
         <div className="p-4 rounded-lg border border-border bg-card space-y-1">
@@ -132,6 +131,30 @@ export default function CardiovascularAge({ settings, wellness, activities, cuto
           <p className="text-[11px] text-muted-foreground">/100 · {result.factors.length} factor{result.factors.length !== 1 ? 's' : ''}</p>
         </div>
       </div>
+
+      {chartData.length >= 2 && (
+        <div>
+          <p className="text-xs font-semibold mb-2">Cardiovascular Age Over Time</p>
+          <ResponsiveContainer width="100%" height={220}>
+            <ComposedChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
+              <YAxis tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} tickFormatter={v => `${v}y`} domain={['auto', 'auto']} tickCount={5} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: 'hsl(0 0% 98%)', marginBottom: 4 }}
+                formatter={(v: number, n: string) => [`${v} yrs`, n === 'cardioAge' ? 'Cardio Age' : 'Chrono Age']} />
+              <Line type="monotone" dataKey="chronoAge" name="chronoAge" stroke="hsl(240 5% 50%)" strokeWidth={1.5} strokeDasharray="5 3" dot={false} />
+              <Line type="monotone" dataKey="cardioAge" name="cardioAge" stroke="#22C55E" strokeWidth={2} dot={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+          <p className="text-[10px] text-muted-foreground/60 mt-1 italic">
+            Green = cardiovascular age reconstructed weekly from historical biomarkers (forward-filled between
+            readings). Grey dashed = chronological age at each point in time. Below the grey line = biologically younger.
+            {trimmed
+              ? ' Showing the selected period; the reconstruction still runs over your whole history, so the trend here is not restarted at the window edge.'
+              : ''}
+          </p>
+        </div>
+      )}
 
       <div className="space-y-3">
         {result.factors.map(f => {
@@ -165,29 +188,6 @@ export default function CardiovascularAge({ settings, wellness, activities, cuto
       </p>
       </div>
 
-      {chartData.length >= 2 && (
-        <div className="xl:pt-0 pt-2 xl:border-t-0 border-t border-border/60">
-          <p className="text-xs font-semibold mb-2">Cardiovascular Age Over Time</p>
-          <ResponsiveContainer width="100%" height={220}>
-            <ComposedChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
-              <YAxis tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} tickFormatter={v => `${v}y`} domain={['auto', 'auto']} tickCount={5} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: 'hsl(0 0% 98%)', marginBottom: 4 }}
-                formatter={(v: number, n: string) => [`${v} yrs`, n === 'cardioAge' ? 'Cardio Age' : 'Chrono Age']} />
-              <Line type="monotone" dataKey="chronoAge" name="chronoAge" stroke="hsl(240 5% 50%)" strokeWidth={1.5} strokeDasharray="5 3" dot={false} />
-              <Line type="monotone" dataKey="cardioAge" name="cardioAge" stroke="#22C55E" strokeWidth={2} dot={false} />
-            </ComposedChart>
-          </ResponsiveContainer>
-          <p className="text-[10px] text-muted-foreground/60 mt-1 italic">
-            Green = cardiovascular age reconstructed weekly from historical biomarkers (forward-filled between
-            readings). Grey dashed = chronological age at each point in time. Below the grey line = biologically younger.
-            {trimmed
-              ? ' Showing the selected period; the reconstruction still runs over your whole history, so the trend here is not restarted at the window edge.'
-              : ''}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

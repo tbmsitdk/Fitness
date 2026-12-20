@@ -607,10 +607,10 @@ export default function Dashboard({ activities, allActivities, wellness, allWell
               {/* Computes its own latest-reading + rolling windows — needs unfiltered history */}
               {() => <CardiovascularAge settings={settings} wellness={sortedAllWellness} activities={allActivities} cutoff={cutoff} />}
             </ExpandableCard>
-            <ExpandableCard title="Fitness Age (HUNT study)">
-              {() => <HuntFitnessAge settings={settings} wellness={sortedAllWellness} cutoff={cutoff} />}
-            </ExpandableCard>
           </div>
+          <ExpandableCard title="Fitness Age (HUNT study)">
+            {(expanded) => <HuntFitnessAge settings={settings} wellness={sortedAllWellness} cutoff={cutoff} height={expanded ? 420 : 260} />}
+          </ExpandableCard>
 
           <SectionHeading>Mobility &amp; Vitals</SectionHeading>
           <ExpandableCard title="Apple Health Vitals">
