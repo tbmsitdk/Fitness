@@ -1,4 +1,5 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
 import {
   ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
@@ -126,6 +127,7 @@ export default function WeightChart({ wellness, heightCm, height = 240 }: Props)
         </div>
       </div>
 
+      <TrendLabel label="Weight" unit="kg" values={withWeight.map(w => w.weight_kg)} />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={display} margin={{ top: 4, right: 4, left: -12, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />

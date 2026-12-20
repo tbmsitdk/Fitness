@@ -1,4 +1,5 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
 import {
   ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, Legend,
@@ -67,6 +68,11 @@ export default function HRVTrainingLoadChart({ trainingLoad, wellness, height = 
 
   return (
     <div className="space-y-3">
+      <div>
+        <TrendLabel label="Recovery" unit="points" values={data.map(d => d.recovery)} />
+        <TrendLabel label="Fatigue (ATL)" values={data.map(d => d.atl)} />
+        <TrendLabel label="Form (TSB)" values={data.map(d => d.tsb)} />
+      </div>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 4, right: 48, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />

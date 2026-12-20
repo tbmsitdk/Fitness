@@ -1,4 +1,6 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
+import { fullWeeks } from '@/lib/trend';
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { WeeklyVolume } from '@/types';
 import { format, parseISO, getISOWeek } from 'date-fns';
@@ -73,6 +75,8 @@ export default function WeeklyVolumeChart({ data, metric, height = 260, prevData
 
   return (
     <div>
+      <TrendLabel label="Weekly volume" unit={unit} note="full weeks only"
+        values={fullWeeks(data, d => d.week).map(d => metric === 'km' ? d.running_km + d.cycling_km + d.walking_km : d.running_hours + d.cycling_hours + d.walking_hours)} />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={display} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />

@@ -1,4 +1,6 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
+import { fullWeeks } from '@/lib/trend';
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Activity } from '@/types';
 import { useMemo } from 'react';
@@ -63,6 +65,7 @@ export default function CaloriesChart({ activities, height = 220 }: { activities
 
   return (
     <div>
+      <TrendLabel label="Weekly calories" unit="kcal" note="full weeks only" values={fullWeeks(data, d => d.week).map(d => d.total)} />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={chartData} margin={{ top: 4, right: 4, left: -10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />

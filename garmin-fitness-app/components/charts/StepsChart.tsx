@@ -1,4 +1,5 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { WellnessRecord } from '@/types';
 import { format, parseISO } from 'date-fns';
@@ -46,6 +47,7 @@ export default function StepsChart({ wellness, age, stepsGoal, height = 180 }: {
 
   return (
     <div>
+      <TrendLabel label="Steps" values={values} unit="steps/day" />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />

@@ -1,4 +1,5 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
 import { useMemo, useState } from 'react';
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -128,6 +129,8 @@ export default function BodyBatteryChart({
           ))}
         </div>
       </div>
+
+      <TrendLabel label="Body Battery" unit="%" values={trendData.map(d => d.value)} />
 
       {view === 'byDay' ? (
         <ResponsiveContainer width="100%" height={height}>

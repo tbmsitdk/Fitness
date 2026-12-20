@@ -1,4 +1,6 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
+import { fullWeeks } from '@/lib/trend';
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { Activity } from '@/types';
 import { useMemo, useState } from 'react';
@@ -62,6 +64,7 @@ export default function PowerChart({ activities, weightKg, ftp: ftpOverride, hei
     const spanYears = new Set(weekKeys.map(w => w.substring(0, 4))).size > 1;
     const dateFmt = spanYears ? "MMM ''yy" : 'MMM d';
     const data = weekKeys.map(week => ({ week, v: byWeek.get(week)! })).map(({ week, v }) => ({
+      week,
       label: format(parseISO(week), dateFmt),
       avgPower: Math.round(v.totalWattSeconds / v.totalSeconds),
       np: v.npCount > 0 ? Math.round(v.npWattSeconds / v.npCount) : null,
@@ -142,6 +145,7 @@ export default function PowerChart({ activities, weightKg, ftp: ftpOverride, hei
         )}
       </div>
 
+      <TrendLabel label="Weekly average power" unit="W" note="full weeks only" values={fullWeeks(chartData, d => d.week).map(d => d.avgPower)} />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart
           data={chartData.map(d => ({

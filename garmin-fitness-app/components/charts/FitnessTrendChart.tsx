@@ -1,4 +1,5 @@
 'use client';
+import TrendLabel from '@/components/TrendLabel';
 import { ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { WellnessRecord } from '@/types';
 import { format, parseISO } from 'date-fns';
@@ -90,6 +91,7 @@ export default function FitnessTrendChart({ wellness, metric, age, height = 200 
 
   return (
     <div>
+      <TrendLabel label={effectiveCfg.label} values={values} unit={effectiveCfg.unit} />
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
