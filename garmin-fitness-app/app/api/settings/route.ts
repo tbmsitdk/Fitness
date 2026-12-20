@@ -1,19 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sql } from '@vercel/postgres';
+import { createClient } from '@vercel/postgres';
 import { initializeDatabase } from '@/lib/db';
 import { DEFAULT_SETTINGS, UserSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const ROW_ID = 'default';
+
+/** A direct connection, not the shared pool: a save must be readable straight away. */
+async function withClient<T>(run: (c: ReturnType<typeof createClient>) => Promise<T>): Promise<T> {
+  const client = createClient({ connectionString: process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL });
+  await client.connect();
+  try {
+    return await run(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
 
 export async function GET() {
   try {
     await initializeDatabase(); // ensures all columns exist before querying
-    const result = await sql`
+    const result = await withClient(c => c.sql`
       SELECT birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, waist_cm, pa_frequency, pa_intensity, pa_duration
       FROM user_settings WHERE id = ${ROW_ID}
-    `;
+    `);
     if (result.rows.length === 0) return NextResponse.json(DEFAULT_SETTINGS);
 
     const r = result.rows[0];
@@ -44,7 +56,7 @@ export async function PUT(request: NextRequest) {
   try {
     const s: UserSettings = await request.json();
     await initializeDatabase(); // a save must not depend on a read having migrated first
-    await sql`
+    await withClient(c => c.sql`
       INSERT INTO user_settings (id, birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, waist_cm, pa_frequency, pa_intensity, pa_duration, updated_at)
       VALUES (
         ${ROW_ID},
@@ -80,7 +92,7 @@ export async function PUT(request: NextRequest) {
         pa_intensity      = COALESCE(EXCLUDED.pa_intensity, user_settings.pa_intensity),
         pa_duration       = COALESCE(EXCLUDED.pa_duration, user_settings.pa_duration),
         updated_at        = NOW()
-    `;
+    `);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('PUT /api/settings:', error);

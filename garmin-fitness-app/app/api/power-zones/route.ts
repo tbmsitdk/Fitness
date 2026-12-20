@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@vercel/postgres';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // Coggan 6-zone boundaries as fraction of FTP (upper bounds; Z6 unbounded)
 const BOUNDS = [0.55, 0.75, 0.90, 1.05, 1.20];

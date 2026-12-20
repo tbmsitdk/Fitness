@@ -3,6 +3,7 @@ import { db } from '@vercel/postgres';
 import { initializeDatabase } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 function bearerOk(req: NextRequest) {
   const secret = process.env.SYNC_SECRET;

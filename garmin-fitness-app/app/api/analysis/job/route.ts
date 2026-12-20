@@ -12,6 +12,7 @@ import {
 import { loadMemorySection, recordAdvice } from '@/lib/coach-memory-db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const maxDuration = 60;
 
 // Called only by scripts/run-analysis.ts from GitHub Actions. It hands out the

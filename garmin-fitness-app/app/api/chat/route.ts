@@ -15,6 +15,7 @@ import { loadExperimentsSection } from '@/lib/experiments-db';
 import { homeDayAndTime } from '@/lib/raw-data';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 // Fable 5.2 always thinks before it answers; 60s was cutting replies off.
 export const maxDuration = 300;
 

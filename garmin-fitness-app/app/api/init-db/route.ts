@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // NOTE: deliberately NOT gated by SYNC_SECRET — see app/api/insert/route.ts for why:
 // this endpoint is called both by the automated sync and directly from the browser

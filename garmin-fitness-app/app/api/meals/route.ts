@@ -4,6 +4,7 @@ import { addToDay, deleteMeal, getDay, rescaleMeal, setDayComplete, setMealType,
 import { homeDayAndTime } from '@/lib/raw-data';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' };
 const MAX_MEALS_PER_REQUEST = 12;

@@ -4,6 +4,7 @@ import { sampleCsvRows } from '@/lib/activity-detail';
 import { sql } from '@vercel/postgres';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // The runner fetches the raw samples of ONE activity at a time, so no single
 // response approaches Vercel's body limit. It carries a full activity's heart rate

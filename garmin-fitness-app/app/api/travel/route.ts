@@ -4,6 +4,7 @@ import { initializeDatabase } from '@/lib/db';
 import { coerceTravelLog } from '@/lib/travel';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' };
 const isDate = (v: unknown): v is string =>

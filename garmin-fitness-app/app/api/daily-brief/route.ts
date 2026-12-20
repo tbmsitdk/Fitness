@@ -12,6 +12,7 @@ import { loadMemorySection } from '@/lib/coach-memory-db';
 import { loadExperimentsSection } from '@/lib/experiments-db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const maxDuration = 120;
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

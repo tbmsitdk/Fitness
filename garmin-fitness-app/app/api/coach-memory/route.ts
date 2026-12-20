@@ -3,6 +3,7 @@ import { normaliseMemoryPath, MEMORY_ROOT } from '@/lib/coach-memory';
 import { postgresMemoryStore } from '@/lib/coach-memory-db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // What the coach has written down. Shown in the app so nothing it remembers is
 // hidden from the person it is about, and so any note can be removed.

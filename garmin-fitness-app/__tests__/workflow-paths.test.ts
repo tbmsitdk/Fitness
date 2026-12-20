@@ -51,3 +51,18 @@ describe('routes that fetched any URL into the database stay gone', () => {
     }
   });
 });
+
+// Regression: saved waist and exercise answers kept reading back as empty.
+describe('API routes never serve database results from the fetch cache', () => {
+  const routes = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? routes(join(dir, e.name)) : e.name === 'route.ts' ? [join(dir, e.name)] : []);
+  it('every route opts out', () => {
+    const missing = routes(join(__dirname, '..', 'app/api')).filter(f => !readFileSync(f, 'utf8').includes("fetchCache = 'force-no-store'"));
+    expect(missing).toEqual([]);
+  });
+  it('settings uses its own connection', () => {
+    const src = readFileSync(join(__dirname, '..', 'app/api/settings/route.ts'), 'utf8');
+    expect(src).toContain('POSTGRES_URL_NON_POOLING');
+    expect(src).not.toMatch(/await sql`/);
+  });
+});

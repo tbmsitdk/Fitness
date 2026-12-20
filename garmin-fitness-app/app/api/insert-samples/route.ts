@@ -15,6 +15,7 @@ function authorized(req: NextRequest): boolean {
 }
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // Daily sync posts: { garmin_id: string, samples: [{ elapsed_seconds, hr, power, cadence }] }
 // Looks up the internal activity id by garmin_id and stores the per-second series.

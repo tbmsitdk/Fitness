@@ -4,6 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { initializeDatabase } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export interface WeeklyReport {
   week_start: string;

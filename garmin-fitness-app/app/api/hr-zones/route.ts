@@ -5,6 +5,7 @@ import { computeHRZoneDistribution, HR_ZONES } from '@/lib/training-load';
 import { Activity, HRZoneData } from '@/types';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const YEAR_MS = 365 * 86400 * 1000;
 

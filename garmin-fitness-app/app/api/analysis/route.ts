@@ -3,6 +3,7 @@ import { cleanQuestion, MAX_QUEUED_RUNS } from '@/lib/analysis';
 import { sampleCoverage, countQueued, deleteRun, getRun, listRuns, queueRun } from '@/lib/analysis-db';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const WORKFLOW_FILE = 'coach-analysis.yml';
 

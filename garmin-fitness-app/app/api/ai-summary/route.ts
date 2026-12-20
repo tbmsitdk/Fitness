@@ -16,6 +16,7 @@ import { listMeals } from '@/lib/meals-db';
 import { homeDayAndTime } from '@/lib/raw-data';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 // The report now reads raw daily rows as well as the aggregates, and Fable 5.2
 // always thinks first. Streaming inside generateWeeklySummary keeps the
 // connection alive; this is the ceiling for the whole function.

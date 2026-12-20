@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { PLAN_MODEL } from '@/lib/models';
 
+export const fetchCache = 'force-no-store';
+
 export interface TrainingSession {
   day: string;
   type: string;

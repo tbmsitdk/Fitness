@@ -10,6 +10,7 @@ import { daysAgo } from '@/lib/coach-data';
 import { describeAiError } from '@/lib/ai-errors';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const maxDuration = 120;
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const;

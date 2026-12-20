@@ -19,6 +19,7 @@ import { initializeDatabase } from '@/lib/db';
  */
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 function bearerOk(req: NextRequest): boolean {
   const secret = process.env.SYNC_SECRET;

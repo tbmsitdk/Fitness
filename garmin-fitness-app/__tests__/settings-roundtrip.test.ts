@@ -8,7 +8,7 @@ const sql = async (s: TemplateStringsArray, ...v: unknown[]) => {
   const r = await db.query(s.reduce((q, part, i) => q + '$' + i + part), v as never[]);
   return { rows: r.rows, rowCount: r.rows.length };
 };
-vi.mock('@vercel/postgres', () => ({ sql, createClient: () => ({}), db: {} }));
+vi.mock('@vercel/postgres', () => ({ sql, db: {}, createClient: () => ({ sql, connect: async () => {}, end: async () => {} }) }));
 
 describe('settings round trip', () => {
   it('returns the waist and exercise answers that were saved', async () => {

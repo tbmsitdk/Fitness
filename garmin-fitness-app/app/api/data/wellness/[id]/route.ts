@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql, createClient } from '@vercel/postgres';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // PATCH: edit a field value, optionally lock/unlock it
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@vercel/postgres';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // DELETE: remove activity + optionally tombstone it so re-uploads skip it
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {

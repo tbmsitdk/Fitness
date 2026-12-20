@@ -7,6 +7,7 @@ import { upsertActivities, upsertWellness } from '@/lib/db';
 // Gating it would lock out the browser upload flow whenever SYNC_SECRET is configured.
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export async function POST(request: NextRequest) {
   try {

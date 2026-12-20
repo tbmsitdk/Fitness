@@ -4,6 +4,7 @@ import { initializeDatabase } from '@/lib/db';
 import { EXERCISE_KEYS, EXERCISE_NUMERIC_FIELDS } from '@/lib/exercises';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 // GET /api/exercises?days=365 — logged entries, newest first.
 export async function GET(req: NextRequest) {

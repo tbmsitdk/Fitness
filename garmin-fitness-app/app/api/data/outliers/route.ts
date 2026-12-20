@@ -3,6 +3,7 @@ import { sql } from '@vercel/postgres';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const client = new Anthropic();
 
