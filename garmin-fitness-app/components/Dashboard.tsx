@@ -26,6 +26,7 @@ import RacePredictor from './charts/RacePredictor';
 import TrainingMonotony from './charts/TrainingMonotony';
 import OptimalTrainingDays from './charts/OptimalTrainingDays';
 import CardiovascularAge from './charts/CardiovascularAge';
+import HuntFitnessAge from './charts/HuntFitnessAge';
 import ExerciseProgress from './charts/ExerciseProgress';
 import AirofitProgress from './charts/AirofitProgress';
 import NutritionSection from './charts/NutritionSection';
@@ -605,6 +606,9 @@ export default function Dashboard({ activities, allActivities, wellness, allWell
             <ExpandableCard title="Cardiovascular Age">
               {/* Computes its own latest-reading + rolling windows — needs unfiltered history */}
               {() => <CardiovascularAge settings={settings} wellness={sortedAllWellness} activities={allActivities} cutoff={cutoff} />}
+            </ExpandableCard>
+            <ExpandableCard title="Fitness Age (HUNT study)">
+              {() => <HuntFitnessAge settings={settings} wellness={sortedAllWellness} cutoff={cutoff} />}
             </ExpandableCard>
           </div>
 

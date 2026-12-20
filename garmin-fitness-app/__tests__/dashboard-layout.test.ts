@@ -19,7 +19,7 @@ const EXPECTED: Record<string, string[]> = {
   home: ['MorningBrief', 'ReadinessScore', 'DailySuggestion', 'WeeklyVolumeChart', 'PersonalBests', 'WeeklyReport'],
   training: ['ExerciseProgress', 'ExerciseLogForm', 'TrainingLoadChart', 'OptimalTrainingDays', 'TrainingMonotony', 'TrainingHeatmap'],
   recovery: ['HRVReadinessCard', 'HeartRateChart', 'HRVTrainingLoadChart', 'FitnessTrendChart', 'SleepDebtChart', 'BodyBatteryChart', 'InjuryRiskScore'],
-  body: ['BodyCompositionChart', 'LongevityScore', 'CardiovascularAge', 'AppleHealthVitals', 'AirofitProgress'],
+  body: ['BodyCompositionChart', 'LongevityScore', 'CardiovascularAge', 'HuntFitnessAge', 'AppleHealthVitals', 'AirofitProgress'],
   lifestyle: ['NutritionLog', 'NutritionSection', 'CaloriesChart', 'TravelLog', 'TravelSection', 'CorrelationExplorer'],
   cycling: ['FtpHistoryChart', 'FTPProgressionChart', 'WkgZonesChart', 'PowerChart', 'PowerCurveChart', 'PowerZonesChart', 'HRZoneDistribution', 'EfficiencyFactorChart', 'CadenceChart', 'TrainingPlanGenerator'],
 };
