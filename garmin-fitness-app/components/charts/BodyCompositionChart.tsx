@@ -6,9 +6,9 @@ import {
 import { WellnessRecord, Activity } from '@/types';
 import { format, parseISO, subDays } from 'date-fns';
 import { useState } from 'react';
-import { UserSettings, getAge } from '@/lib/settings';
+import { UserSettings, getAge, getBMI } from '@/lib/settings';
 import TrendLabel from '@/components/TrendLabel';
-import { isImpossible, plausible, tightDomain } from '@/lib/body-comp';
+import { bmiCategory, isImpossible, plausible, tightDomain } from '@/lib/body-comp';
 
 const TOOLTIP_STYLE = {
   background: 'hsl(240 10% 7%)',
@@ -179,6 +179,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
   const delta   = nonNull.length >= 2 && !switchDate
     ? Math.round((nonNull.at(-1)! - nonNull[0]) * 10) / 10 : null;
   const rating  = latest != null ? ratingLabel(metric, latest, age, sex) : null;
+  const bmi     = metric === 'weight' ? getBMI(latest ?? null, settings?.heightCm ?? null) : null;
 
   const tickEvery = data.length > 90 ? 14 : data.length > 30 ? 7 : 3;
   const ticks     = data.filter((_, i) => i % tickEvery === 0).map(d => d.label);
@@ -266,6 +267,9 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
           {latest != null && (
             <div className="flex items-center gap-4 text-xs">
               <span>Latest: <span className="font-semibold font-mono">{latest}{cfg.unit}</span></span>
+              {bmi != null && (
+                <span>BMI: <span className="font-semibold font-mono">{bmi}</span> <span className="text-muted-foreground">({bmiCategory(bmi)})</span></span>
+              )}
               {rating?.label && <span className={`font-semibold ${rating.color}`}>{rating.label}</span>}
               {delta != null && (
                 <span className="text-muted-foreground">Change: <span className={`font-semibold ${

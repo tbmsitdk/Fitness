@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isImpossible, plausible, tightDomain } from '@/lib/body-comp';
+import { bmiCategory, isImpossible, plausible, tightDomain } from '@/lib/body-comp';
 
 // Regression: one muscle-mass entry of ~360 kg stretched the axis to 360 and
 // flattened the real 30–36 kg readings into a line at the bottom.
@@ -31,5 +31,11 @@ describe('benchmark lines stay on the chart', () => {
     expect(low).toBeLessThan(30.4);
     expect(high).toBeGreaterThan(44);
     expect(high).toBeLessThan(50);
+  });
+});
+
+describe('BMI band', () => {
+  it('labels the WHO ranges at their edges', () => {
+    expect([18.4, 24.4, 25, 30].map(bmiCategory)).toEqual(['Underweight', 'Normal weight', 'Overweight', 'Obese']);
   });
 });

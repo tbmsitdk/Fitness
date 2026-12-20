@@ -27,3 +27,11 @@ export function tightDomain(values: (number | null)[]): [number, number] | ['aut
   const r = (x: number) => Math.round(x * 10) / 10;
   return [r(min - pad), r(max + pad)];
 }
+
+/** WHO bands. */
+export function bmiCategory(bmi: number): string {
+  if (bmi < 18.5) return 'Underweight';
+  if (bmi < 25) return 'Normal weight';
+  if (bmi < 30) return 'Overweight';
+  return 'Obese';
+}
