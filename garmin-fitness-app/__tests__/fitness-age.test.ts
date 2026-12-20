@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { fitnessAgeLabel, huntFitnessAge } from '@/lib/fitness-age';
+import { fitnessAgeLabel, huntFitnessAge, huntVo2peak, missingHuntInputs } from '@/lib/fitness-age';
 
 describe('HUNT fitness age', () => {
   it('returns the band middle at a published average', () => {
@@ -15,5 +15,23 @@ describe('HUNT fitness age', () => {
   });
   it('is unknown without a real reading', () => {
     expect(huntFitnessAge(0, 'male')).toBeNull();
+  });
+});
+
+describe('HUNT non-exercise model (all inputs)', () => {
+  const me = { sex: 'male' as const, age: 57, waistCm: 90, restingHr: 54, paFrequency: 2, paIntensity: 5, paDuration: 1.5 };
+  it('matches the published equation: 100.27 − age − waist − RHR + activity', () => {
+    // 100.27 − 16.872 − 33.21 − 8.37 + 3.39 = 45.2
+    expect(huntVo2peak(me)).toEqual({ vo2: 45.2, see: 5.7 });
+  });
+  it('reproduces the worked example of a 40-year-old (49.3)', () => {
+    expect(huntVo2peak({ ...me, age: 40, restingHr: 60 })?.vo2).toBe(49.3);
+  });
+  it('gives nothing, and says what is missing, rather than guessing', () => {
+    expect(huntVo2peak({ ...me, waistCm: null })).toBeNull();
+    expect(missingHuntInputs({ ...me, waistCm: null, paDuration: null })).toEqual(['waist measurement', 'the three exercise questions']);
+  });
+  it('rejects a waist typed in the wrong unit', () => {
+    expect(huntVo2peak({ ...me, waistCm: 35 })).toBeNull();
   });
 });

@@ -126,6 +126,11 @@ export async function initializeDatabase() {
   // Home base when not travelling. IANA zone name, not an offset, so DST is
   // resolved per trip date rather than baked in wrong half the year.
   await sql`ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS home_timezone VARCHAR(64)`;
+  // HUNT fitness-model questionnaire
+  await sql`ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS waist_cm DECIMAL(5,1)`;
+  await sql`ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS pa_frequency DECIMAL(4,2)`;
+  await sql`ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS pa_intensity DECIMAL(4,2)`;
+  await sql`ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS pa_duration DECIMAL(4,2)`;
 
   // Log of automated Garmin sync runs (written by the GitHub Actions workflow via /api/sync-log)
   await sql`

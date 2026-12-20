@@ -5,7 +5,7 @@ import { format, parseISO } from 'date-fns';
 import type { WellnessRecord } from '@/types';
 import { getAge, getAgeAsOf, type UserSettings } from '@/lib/settings';
 import { INPUT_WINDOW_DAYS, windowedValue } from '@/lib/longevity';
-import { fitnessAgeLabel, huntFitnessAge } from '@/lib/fitness-age';
+import { fitnessAgeLabel, huntFitnessAge, huntVo2peak, missingHuntInputs, type HuntInputs } from '@/lib/fitness-age';
 import TrendLabel from '@/components/TrendLabel';
 
 const TOOLTIP_STYLE = { background: 'hsl(240 10% 7%)', border: '1px solid hsl(240 3.7% 13%)', borderRadius: '8px', fontSize: 11 };
@@ -31,8 +31,36 @@ export default function HuntFitnessAge({ wellness, settings, cutoff }: { wellnes
     return { latest, points };
   }, [wellness, settings, cutoff]);
 
+  const rhr = windowedValue(wellness.map(w => ({ date: w.date, value: w.resting_hr ?? null })), INPUT_WINDOW_DAYS.restingHr).value;
+  const inputs: HuntInputs = {
+    sex: settings.sex, age: getAge(settings), waistCm: settings.waistCm ?? null, restingHr: rhr,
+    paFrequency: settings.paFrequency ?? null, paIntensity: settings.paIntensity ?? null, paDuration: settings.paDuration ?? null,
+  };
+  const est = huntVo2peak(inputs);
+  const estAge = est ? huntFitnessAge(est.vo2, settings.sex) : null;
+  const low = est ? huntFitnessAge(est.vo2 + est.see, settings.sex) : null;
+  const high = est ? huntFitnessAge(est.vo2 - est.see, settings.sex) : null;
+
+  const full = (
+    <div className="rounded-md border border-border p-3 space-y-1">
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">All inputs: age, waist, resting heart rate, activity</p>
+      {est && estAge && low && high ? (
+        <>
+          <p className="text-3xl font-bold font-mono">{fitnessAgeLabel(estAge)}</p>
+          <p className="text-xs text-muted-foreground">
+            Estimated VO₂max {est.vo2} · waist {inputs.waistCm} cm · resting HR {Math.round(rhr as number)} · likely range {fitnessAgeLabel(low)} to {fitnessAgeLabel(high)}
+          </p>
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {missingHuntInputs(inputs).length ? `Still needed: ${missingHuntInputs(inputs).join(', ')}. Add them under Settings → Fitness Age (HUNT).` : 'Check the waist and resting heart rate values: they are outside the usable range.'}
+        </p>
+      )}
+    </div>
+  );
+
   const result = latest.value == null ? null : huntFitnessAge(latest.value, settings.sex);
-  if (!result) return <p className="text-xs text-muted-foreground py-6 text-center">No VO₂max readings yet. They arrive with a Garmin sync.</p>;
+  if (!result) return <div className="space-y-3">{full}<p className="text-xs text-muted-foreground text-center">No VO₂max readings yet. They arrive with a Garmin sync.</p></div>;
 
   const age = getAge(settings);
   const garmin = [...wellness].filter(w => w.fitness_age != null).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.fitness_age;
@@ -40,6 +68,8 @@ export default function HuntFitnessAge({ wellness, settings, cutoff }: { wellnes
 
   return (
     <div className="space-y-3">
+      {full}
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground">From your watch&apos;s VO₂max</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <p className="text-3xl font-bold font-mono">{fitnessAgeLabel(result)}</p>
         <p className="text-xs text-muted-foreground">
@@ -66,7 +96,8 @@ export default function HuntFitnessAge({ wellness, settings, cutoff }: { wellnes
       )}
       <p className="text-[10px] text-muted-foreground/60 italic">
         The age at which the average healthy Norwegian {settings.sex === 'male' ? 'man' : 'woman'} has your VO₂max (HUNT study, Loe et al. 2013).
-        It measures aerobic fitness, not the ageing of your whole body, and watch VO₂max is an estimate: a few points can move it several years.
+        It measures aerobic fitness, not the ageing of your whole body, and watch VO₂max is an estimate: a few points can move it several years. The all-inputs figure uses the HUNT questionnaire formula (Nes et al. 2011), taken from
+        secondary sources; how activity answers are scored differs between them.
       </p>
     </div>
   );

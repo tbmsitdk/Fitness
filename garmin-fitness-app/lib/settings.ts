@@ -17,6 +17,11 @@ export interface UserSettings {
    * hour. Every travel entry defaults its home side from this.
    */
   homeTimezone: string;
+  /** Inputs for the HUNT fitness model. Null = not answered. */
+  waistCm: number | null;
+  paFrequency: number | null;
+  paIntensity: number | null;
+  paDuration: number | null;
 }
 
 const STORAGE_KEY = 'fitness_user_settings';
@@ -32,6 +37,10 @@ export const DEFAULT_SETTINGS: UserSettings = {
   dailyStepsGoal: 10000,
   minCyclingPower: null,
   homeTimezone: 'Europe/Copenhagen',
+  waistCm: null,
+  paFrequency: null,
+  paIntensity: null,
+  paDuration: null,
 };
 
 // Age as of a specific date rather than today — used to build historical

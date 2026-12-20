@@ -11,7 +11,7 @@ export async function GET() {
   try {
     await initializeDatabase(); // ensures all columns exist before querying
     const result = await sql`
-      SELECT birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone
+      SELECT birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, waist_cm, pa_frequency, pa_intensity, pa_duration
       FROM user_settings WHERE id = ${ROW_ID}
     `;
     if (result.rows.length === 0) return NextResponse.json(DEFAULT_SETTINGS);
@@ -28,6 +28,10 @@ export async function GET() {
       dailyStepsGoal:  r.daily_steps_goal  ?? DEFAULT_SETTINGS.dailyStepsGoal,
       minCyclingPower: r.min_cycling_power != null ? Number(r.min_cycling_power) : null,
       homeTimezone:    r.home_timezone ?? DEFAULT_SETTINGS.homeTimezone,
+      waistCm:         r.waist_cm     != null ? Number(r.waist_cm)     : null,
+      paFrequency:     r.pa_frequency != null ? Number(r.pa_frequency) : null,
+      paIntensity:     r.pa_intensity != null ? Number(r.pa_intensity) : null,
+      paDuration:      r.pa_duration  != null ? Number(r.pa_duration)  : null,
     };
     return NextResponse.json(settings);
   } catch (error) {
@@ -40,7 +44,7 @@ export async function PUT(request: NextRequest) {
   try {
     const s: UserSettings = await request.json();
     await sql`
-      INSERT INTO user_settings (id, birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, updated_at)
+      INSERT INTO user_settings (id, birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, waist_cm, pa_frequency, pa_intensity, pa_duration, updated_at)
       VALUES (
         ${ROW_ID},
         ${s.birthYear},
@@ -53,6 +57,10 @@ export async function PUT(request: NextRequest) {
         ${s.dailyStepsGoal},
         ${s.minCyclingPower ?? null},
         ${s.homeTimezone ?? DEFAULT_SETTINGS.homeTimezone},
+        ${s.waistCm ?? null},
+        ${s.paFrequency ?? null},
+        ${s.paIntensity ?? null},
+        ${s.paDuration ?? null},
         NOW()
       )
       ON CONFLICT (id) DO UPDATE SET
@@ -66,6 +74,10 @@ export async function PUT(request: NextRequest) {
         daily_steps_goal  = EXCLUDED.daily_steps_goal,
         min_cycling_power = EXCLUDED.min_cycling_power,
         home_timezone     = EXCLUDED.home_timezone,
+        waist_cm          = EXCLUDED.waist_cm,
+        pa_frequency      = EXCLUDED.pa_frequency,
+        pa_intensity      = EXCLUDED.pa_intensity,
+        pa_duration       = EXCLUDED.pa_duration,
         updated_at        = NOW()
     `;
     return NextResponse.json({ ok: true });

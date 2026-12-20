@@ -136,6 +136,32 @@ export default function Settings({ settings, onSave, measuredMaxHR, ftpEntries, 
       </Card>
 
 
+      {/* HUNT fitness model */}
+      <Card>
+        <CardHeader className="pb-2"><CardTitle>Fitness Age (HUNT)</CardTitle></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-4">
+          <Field label="Waist (cm)" hint="Measure at navel height, standing, after breathing out normally.">
+            <NumericInput value={form.waistCm} onChange={v => update('waistCm', v)} placeholder="e.g. 90" min={50} max={200} step={0.5} />
+          </Field>
+          {([
+            ['paFrequency', 'How often do you exercise?', [[0, 'Less than once a week'], [1, 'Once a week'], [2, '2–3 times a week'], [3, 'Almost every day']]],
+            ['paIntensity', 'How hard, usually?', [[0, 'Easy, no sweat or heavy breathing'], [5, 'Heavy breathing and sweating'], [10, 'Near exhaustion']]],
+            ['paDuration', 'How long per session?', [[1, 'Under 30 minutes'], [1.5, '30 minutes or more']]],
+          ] as const).map(([key, label, options]) => (
+            <Field key={key} label={label}>
+              <select
+                value={form[key] ?? ''}
+                onChange={e => update(key, e.target.value === '' ? null : Number(e.target.value))}
+                className="w-full rounded-md border border-border bg-secondary px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="">Not answered</option>
+                {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+              </select>
+            </Field>
+          ))}
+        </CardContent>
+      </Card>
+
       {/* Heart rate zones */}
       <Card>
         <CardHeader className="pb-2"><CardTitle>Heart Rate Zones</CardTitle></CardHeader>

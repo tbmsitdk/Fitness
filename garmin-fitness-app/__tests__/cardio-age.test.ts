@@ -187,7 +187,7 @@ describe('headline and history agree', () => {
   const settings = {
     birthYear: 1969, birthDate: '1969-03-01', sex: 'male' as const, heightCm: 180,
     maxHR: null, thresholdHR: null, garminFtp: null, dailyStepsGoal: 10000,
-    minCyclingPower: null, homeTimezone: 'Europe/Copenhagen',
+    minCyclingPower: null, homeTimezone: 'Europe/Copenhagen', waistCm: null, paFrequency: null, paIntensity: null, paDuration: null,
   };
 
   // 120 days of steady readings with one freak resting-HR spike.
