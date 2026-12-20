@@ -43,6 +43,7 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   try {
     const s: UserSettings = await request.json();
+    await initializeDatabase(); // a save must not depend on a read having migrated first
     await sql`
       INSERT INTO user_settings (id, birth_year, birth_date, sex, height_cm, max_hr, threshold_hr, ftp_watts, daily_steps_goal, min_cycling_power, home_timezone, waist_cm, pa_frequency, pa_intensity, pa_duration, updated_at)
       VALUES (
@@ -74,10 +75,10 @@ export async function PUT(request: NextRequest) {
         daily_steps_goal  = EXCLUDED.daily_steps_goal,
         min_cycling_power = EXCLUDED.min_cycling_power,
         home_timezone     = EXCLUDED.home_timezone,
-        waist_cm          = EXCLUDED.waist_cm,
-        pa_frequency      = EXCLUDED.pa_frequency,
-        pa_intensity      = EXCLUDED.pa_intensity,
-        pa_duration       = EXCLUDED.pa_duration,
+        waist_cm          = COALESCE(EXCLUDED.waist_cm, user_settings.waist_cm),
+        pa_frequency      = COALESCE(EXCLUDED.pa_frequency, user_settings.pa_frequency),
+        pa_intensity      = COALESCE(EXCLUDED.pa_intensity, user_settings.pa_intensity),
+        pa_duration       = COALESCE(EXCLUDED.pa_duration, user_settings.pa_duration),
         updated_at        = NOW()
     `;
     return NextResponse.json({ ok: true });

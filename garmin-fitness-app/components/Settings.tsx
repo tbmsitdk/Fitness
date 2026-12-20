@@ -5,6 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Info } from 'lucide-react';
 import FtpTracker from '@/components/FtpTracker';
+import { persistSettings } from '@/lib/settings-save';
 import { HOME_TIMEZONES, utcOffsetOn } from '@/lib/travel';
 import { FtpEntry } from '@/types';
 
@@ -55,6 +56,7 @@ export default function Settings({ settings, onSave, measuredMaxHR, ftpEntries, 
   const [form, setForm] = useState<UserSettings>({ ...settings });
   const [saved, setSaved] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Sync form when async DB fetch completes, but not if user has unsaved edits
   useEffect(() => {
@@ -76,13 +78,10 @@ export default function Settings({ settings, onSave, measuredMaxHR, ftpEntries, 
     // Persist to DB (durable across deployments & devices) + localStorage (instant on next load)
     saveSettings(form);
     onSave(form);
-    try {
-      await fetch('/api/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-    } catch { /* non-fatal: localStorage copy already saved */ }
+    setSaveError(null);
+    const problem = await persistSettings(form);
+    setSaveError(problem);
+    if (problem) return; // stays dirty, so what was typed is not overwritten
     setIsDirty(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
@@ -243,6 +242,7 @@ export default function Settings({ settings, onSave, measuredMaxHR, ftpEntries, 
           {saved ? <><CheckCircle2 className="w-3.5 h-3.5 mr-1.5" />Saved</> : 'Save settings'}
         </Button>
         {saved && <span className="text-xs text-green-400">Settings saved. Charts and AI coaching will use your updated profile.</span>}
+        {saveError && <span className="text-xs text-red-400">{saveError}</span>}
       </div>
 
       {/* Zwift FTP log */}
