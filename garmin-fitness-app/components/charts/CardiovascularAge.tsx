@@ -106,7 +106,6 @@ export default function CardiovascularAge({ settings, wellness, activities, cuto
     cardioAge: p.cardioAge,
     chronoAge: p.chronoAge,
   }));
-  const tickInterval = Math.max(1, Math.floor(chartData.length / 10));
 
   const delta = result.cardioAge - chrono;
   const deltaColor = delta < 0 ? '#22C55E' : delta > 5 ? '#EF4444' : '#F59E0B';
@@ -172,7 +171,7 @@ export default function CardiovascularAge({ settings, wellness, activities, cuto
           <ResponsiveContainer width="100%" height={220}>
             <ComposedChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} interval={tickInterval} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
               <YAxis tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} tickFormatter={v => `${v}y`} domain={['auto', 'auto']} tickCount={5} />
               <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: 'hsl(0 0% 98%)', marginBottom: 4 }}
                 formatter={(v: number, n: string) => [`${v} yrs`, n === 'cardioAge' ? 'Cardio Age' : 'Chrono Age']} />

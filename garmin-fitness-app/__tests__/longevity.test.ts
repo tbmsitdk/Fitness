@@ -311,3 +311,12 @@ describe('longevity sleep component is labelled as duration', () => {
     expect(src).toContain("label: 'Sleep Duration'");
   });
 });
+
+// Regression: the card printed "93.60000000000001" for resting heart rate.
+describe('longevity resting-HR score is shown as a whole number', () => {
+  it('rounds the score after adding the trend bonus', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../components/charts/LongevityScore.tsx'), 'utf8');
+    expect(src).toContain('Math.round(Math.min(100, restingHrScore(avgRhr) + slopeBonus))');
+  });
+});

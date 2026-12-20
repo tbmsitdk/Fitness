@@ -76,7 +76,7 @@ function computeComponents(
   if (rhrValues.length > 0) {
     const avgRhr = rhrValues.reduce((s, v) => s + v, 0) / rhrValues.length;
     const slopeBonus = rhrValues.length >= 7 ? rhrTrendBonus(trend(rhrValues)) : 0;
-    const finalScore = Math.min(100, restingHrScore(avgRhr) + slopeBonus);
+    const finalScore = Math.round(Math.min(100, restingHrScore(avgRhr) + slopeBonus));
     components.push({
       label: 'Resting Heart Rate',
       score: finalScore,
