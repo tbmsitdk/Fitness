@@ -35,3 +35,11 @@ describe('workflow script paths', () => {
     expect(readFileSync(join(ROOT, m![1]), 'utf8')).toContain('store_tokens');
   });
 });
+
+describe('the unused Blob upload route stays gone', () => {
+  it('has no upload-token route and no @vercel/blob dependency', () => {
+    const appDir = join(__dirname, '..');
+    expect(existsSync(join(appDir, 'app/api/upload/route.ts'))).toBe(false);
+    expect(readFileSync(join(appDir, 'package.json'), 'utf8')).not.toContain('@vercel/blob');
+  });
+});
