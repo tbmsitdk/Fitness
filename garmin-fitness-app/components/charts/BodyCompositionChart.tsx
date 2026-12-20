@@ -154,6 +154,11 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
   const trend = linearTrend(vals);
   const bench = getBenchmarks(metric, age, sex);
 
+  // The benchmark lines drawn for this metric: the axis must reach them too.
+  const benchLines = !bench ? [] : Object.entries(bench)
+    .filter(([k]) => metric === 'fat' ? ['excellent', 'average', 'poor'].includes(k) : ['excellent', 'average', 'low', 'optimal'].includes(k))
+    .map(([, v]) => v as number);
+
   const switchLabel = switchDate
     ? format(parseISO(switchDate.slice(0, 10)), sorted.length > 90 ? "MMM ''yy" : 'd MMM')
     : null;
@@ -296,7 +301,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
               <XAxis dataKey="label" ticks={ticks} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} />
-              <YAxis domain={tightDomain([...vals, ...trend])} allowDataOverflow tickFormatter={(v: number) => String(Math.round(v * 10) / 10)} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} width={36} />
+              <YAxis domain={tightDomain([...vals, ...trend, ...benchLines])} allowDataOverflow tickFormatter={(v: number) => String(Math.round(v * 10) / 10)} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} width={36} />
               <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: 'hsl(0 0% 98%)' }}
                 formatter={(v: number, name: string) => [`${v}${cfg.unit}`, name]}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any

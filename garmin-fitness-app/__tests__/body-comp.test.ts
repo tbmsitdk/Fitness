@@ -23,3 +23,13 @@ describe('body composition axis', () => {
     expect(tightDomain([null])).toEqual(['auto', 'auto']);
   });
 });
+
+describe('benchmark lines stay on the chart', () => {
+  it('reaches the muscle benchmarks (33 and 44 kg) without the 360 kg slip', () => {
+    const vals = [30.4, 360, 35].map(v => plausible('muscle', v));
+    const [low, high] = tightDomain([...vals, 44, 33]) as [number, number];
+    expect(low).toBeLessThan(30.4);
+    expect(high).toBeGreaterThan(44);
+    expect(high).toBeLessThan(50);
+  });
+});
