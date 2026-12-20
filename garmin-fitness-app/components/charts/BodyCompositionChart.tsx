@@ -7,6 +7,7 @@ import { WellnessRecord, Activity } from '@/types';
 import { format, parseISO, subDays } from 'date-fns';
 import { useState } from 'react';
 import { UserSettings, getAge } from '@/lib/settings';
+import { isImpossible, plausible, tightDomain } from '@/lib/body-comp';
 
 const TOOLTIP_STYLE = {
   background: 'hsl(240 10% 7%)',
@@ -75,12 +76,6 @@ function ratingLabel(metric: Metric, value: number, age: number, sex: 'male' | '
     return { label: 'Below avg', color: 'text-red-400' };
   }
   return { label: '', color: 'text-muted-foreground' };
-}
-
-// Garmin scales report 0.00 when the impedance measurement fails — zero is
-// physically impossible for any body-comp metric, so treat it as missing.
-function clean(v: number | null | undefined): number | null {
-  return v != null && v > 0 ? v : null;
 }
 
 // Least-squares linear trend across the series (x = day index, non-null points only).
@@ -153,7 +148,8 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
   const switchDate = switchIdx > 0 ? sorted[switchIdx].date : null;
 
   const cfg  = METRICS.find(m => m.id === metric)!;
-  const vals  = sorted.map(w => clean(w[cfg.key] as number | null));
+  const vals  = sorted.map(w => plausible(metric, w[cfg.key] as number | null));
+  const impossible = sorted.filter(w => isImpossible(metric, w[cfg.key] as number | null));
   const avg7  = rollingAvg(vals, 7);
   const trend = linearTrend(vals);
   const bench = getBenchmarks(metric, age, sex);
@@ -186,7 +182,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
     if (!showCorrelation) return [];
     const cutoff = subDays(new Date(), 90);
     return sorted
-      .filter(w => new Date(w.date) >= cutoff && clean(w.body_fat_pct) != null && w.resting_hr != null)
+      .filter(w => new Date(w.date) >= cutoff && plausible('fat', w.body_fat_pct) != null && w.resting_hr != null)
       .map(w => ({ fat: w.body_fat_pct as number, rhr: w.resting_hr as number }));
   })();
 
@@ -198,7 +194,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
       .filter(a => a.activity_type === 'cycling' && a.avg_power && a.avg_power > 0)
       .map(a => {
         const d = a.date.slice(0, 10);
-        const muscle = clean(wellMap.get(d)?.muscle_mass_kg);
+        const muscle = plausible('muscle', wellMap.get(d)?.muscle_mass_kg);
         return muscle != null ? { muscle, power: a.avg_power as number } : null;
       })
       .filter((x): x is { muscle: number; power: number } => x != null);
@@ -212,7 +208,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
       {latestRecord && (
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {METRICS.map(m => {
-            const v = clean(latestRecord[m.key] as number | null);
+            const v = plausible(m.id, latestRecord[m.key] as number | null);
             const r = v != null ? ratingLabel(m.id, v, age, sex) : null;
             return (
               <button
@@ -278,6 +274,12 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
             </div>
           )}
 
+          {impossible.length > 0 && (
+            <p className="text-[11px] text-amber-400">
+              Left out as impossible: {impossible.map(w => `${w[cfg.key]}${cfg.unit} on ${format(parseISO(w.date.slice(0, 10)), 'd MMM yyyy')}`).join(', ')}. Correct it under Data → Wellness.
+            </p>
+          )}
+
           <ResponsiveContainer width="100%" height={height}>
             <ComposedChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
               {/* Instrument change — the step here is a change of measure, not of body */}
@@ -294,7 +296,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 3.7% 13%)" vertical={false} />
               <XAxis dataKey="label" ticks={ticks} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} />
-              <YAxis domain={['auto', 'auto']} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} width={36} />
+              <YAxis domain={tightDomain([...vals, ...trend])} allowDataOverflow tickFormatter={(v: number) => String(Math.round(v * 10) / 10)} tick={{ fontSize: 10, fill: 'hsl(240 5% 64.9%)' }} tickLine={false} axisLine={false} width={36} />
               <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: 'hsl(0 0% 98%)' }}
                 formatter={(v: number, name: string) => [`${v}${cfg.unit}`, name]}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
