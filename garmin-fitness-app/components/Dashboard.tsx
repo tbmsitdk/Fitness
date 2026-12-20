@@ -17,7 +17,6 @@ import PowerZonesChart from './charts/PowerZonesChart';
 import CaloriesChart from './charts/CaloriesChart';
 import CadenceChart from './charts/CadenceChart';
 import EfficiencyFactorChart from './charts/EfficiencyFactorChart';
-import WeightChart from './charts/WeightChart';
 import TrainingHeatmap from './charts/TrainingHeatmap';
 import HeartRateChart from './charts/HeartRateChart';
 import HRVReadinessCard from './charts/HRVReadinessCard';
@@ -596,9 +595,6 @@ export default function Dashboard({ activities, allActivities, wellness, allWell
           <SectionHeading>Composition</SectionHeading>
           <ExpandableCard title="Body Composition">
             {(expanded) => <BodyCompositionChart wellness={sortedWellness} activities={allActivities} settings={settings} height={expanded ? 500 : undefined} />}
-          </ExpandableCard>
-          <ExpandableCard title="Weight">
-            {(expanded) => <WeightChart wellness={sortedWellness} heightCm={settings.heightCm} height={expanded ? 480 : undefined} />}
           </ExpandableCard>
 
           <SectionHeading>Whole-body scores</SectionHeading>

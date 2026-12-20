@@ -7,6 +7,7 @@ import { WellnessRecord, Activity } from '@/types';
 import { format, parseISO, subDays } from 'date-fns';
 import { useState } from 'react';
 import { UserSettings, getAge } from '@/lib/settings';
+import TrendLabel from '@/components/TrendLabel';
 import { isImpossible, plausible, tightDomain } from '@/lib/body-comp';
 
 const TOOLTIP_STYLE = {
@@ -42,7 +43,7 @@ function getBenchmarks(metric: Metric, age: number, sex: 'male' | 'female') {
       : { excellent: 19, good: 26, average: 31, poor: 37, label: 'Age 60+ female norms' };
   }
   if (metric === 'weight') {
-    return null; // shown in WeightChart with BMI bands
+    return null; // no age norms for weight
   }
   if (metric === 'muscle') {
     // Rough norms for skeletal muscle mass (Garmin scale measures total muscle)
@@ -284,6 +285,8 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
               Left out as impossible: {impossible.map(w => `${w[cfg.key]}${cfg.unit} on ${format(parseISO(w.date.slice(0, 10)), 'd MMM yyyy')}`).join(', ')}. Correct it under Data → Wellness.
             </p>
           )}
+
+          <TrendLabel label={cfg.label} values={vals} unit={cfg.unit.trim()} />
 
           <ResponsiveContainer width="100%" height={height}>
             <ComposedChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
