@@ -139,7 +139,7 @@ export default function Settings({ settings, onSave, measuredMaxHR, ftpEntries, 
       <Card>
         <CardHeader className="pb-2"><CardTitle>Fitness Age (HUNT)</CardTitle></CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
-          <Field label="Waist (cm)" hint="Measure at navel height, standing, after breathing out normally.">
+          <Field label="Waist (cm)" hint="Used until you log waist measurements under Data → Wellness, which then track it over time.">
             <NumericInput value={form.waistCm} onChange={v => update('waistCm', v)} placeholder="e.g. 90" min={50} max={200} step={0.5} />
           </Field>
           {([

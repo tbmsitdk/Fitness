@@ -1,5 +1,6 @@
 import type { WellnessRecord } from '@/types';
 import { getAgeAsOf, type UserSettings } from '@/lib/settings';
+import { waistAsOf } from '@/lib/body-comp';
 import { INPUT_WINDOW_DAYS, windowedValue } from '@/lib/longevity';
 
 // Fitness age: the age whose average VO2max equals yours.
@@ -94,7 +95,7 @@ export function huntHistory(wellness: WellnessRecord[], settings: UserSettings, 
     const rhr = read(w => w.resting_hr, INPUT_WINDOW_DAYS.restingHr);
     const actual = getAgeAsOf(settings, at);
     const est = huntVo2peak({
-      sex: settings.sex, age: actual, waistCm: settings.waistCm, restingHr: rhr.stale ? null : rhr.value,
+      sex: settings.sex, age: actual, waistCm: waistAsOf(wellness, date, settings.waistCm), restingHr: rhr.stale ? null : rhr.value,
       paFrequency: settings.paFrequency, paIntensity: settings.paIntensity, paDuration: settings.paDuration,
     });
     // A stale reading is not this month's figure: leave the gap.

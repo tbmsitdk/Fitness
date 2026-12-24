@@ -8,7 +8,7 @@ import { format, parseISO, subDays } from 'date-fns';
 import { useState } from 'react';
 import { UserSettings, getAge, getBMI } from '@/lib/settings';
 import TrendLabel from '@/components/TrendLabel';
-import { bmiCategory, isImpossible, plausible, tightDomain } from '@/lib/body-comp';
+import { bmiCategory, isImpossible, plausible, tightDomain, waistLimits } from '@/lib/body-comp';
 
 const TOOLTIP_STYLE = {
   background: 'hsl(240 10% 7%)',
@@ -17,7 +17,7 @@ const TOOLTIP_STYLE = {
   fontSize: 11,
 };
 
-type Metric = 'fat' | 'muscle' | 'water' | 'bone' | 'weight';
+type Metric = 'fat' | 'muscle' | 'water' | 'bone' | 'weight' | 'waist';
 
 const METRICS: { id: Metric; label: string; color: string; unit: string; key: keyof WellnessRecord }[] = [
   { id: 'fat',    label: 'Body Fat %',   color: '#EF4444', unit: '%',   key: 'body_fat_pct'   },
@@ -25,6 +25,7 @@ const METRICS: { id: Metric; label: string; color: string; unit: string; key: ke
   { id: 'water',  label: 'Body Water %', color: '#06B6D4', unit: '%',   key: 'body_water_pct' },
   { id: 'bone',   label: 'Bone Mass',    color: '#F59E0B', unit: ' kg', key: 'bone_mass_kg'   },
   { id: 'weight', label: 'Weight',       color: '#A78BFA', unit: ' kg', key: 'weight_kg'      },
+  { id: 'waist',  label: 'Waist',        color: '#F472B6', unit: ' cm', key: 'waist_cm'       },
 ];
 
 // Age/sex-adjusted benchmarks (male, ACSM / ACE norms)
@@ -41,6 +42,10 @@ function getBenchmarks(metric: Metric, age: number, sex: 'male' | 'female') {
     return isMale
       ? { excellent: 13, good: 20, average: 25, poor: 30, label: 'Age 60+ male norms' }
       : { excellent: 19, good: 26, average: 31, poor: 37, label: 'Age 60+ female norms' };
+  }
+  if (metric === 'waist') {
+    const w = waistLimits(sex);
+    return { good: w.increased, high: w.high, label: `Waist limits (${sex}): ${w.increased} cm increased risk, ${w.high} cm high risk` };
   }
   if (metric === 'weight') {
     return null; // no age norms for weight
@@ -68,6 +73,12 @@ function ratingLabel(metric: Metric, value: number, age: number, sex: 'male' | '
     if (value <= b.average)   return { label: 'Average',   color: 'text-amber-400' };
     if (value <= b.poor)      return { label: 'Above avg', color: 'text-orange-400' };
     return { label: 'High', color: 'text-red-400' };
+  }
+  if (metric === 'waist') {
+    const b = bench as { good: number; high: number };
+    if (value < b.good) return { label: 'Low risk', color: 'text-green-400' };
+    if (value < b.high) return { label: 'Increased risk', color: 'text-amber-400' };
+    return { label: 'High risk', color: 'text-red-400' };
   }
   if (metric === 'muscle') {
     const b = bench as { excellent: number; good: number; average: number };
@@ -124,7 +135,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
   const sex = settings?.sex ?? 'male';
 
   const sorted = [...wellness]
-    .filter(w => w.body_fat_pct != null || w.muscle_mass_kg != null || w.weight_kg != null)
+    .filter(w => w.body_fat_pct != null || w.muscle_mass_kg != null || w.weight_kg != null || w.waist_cm != null)
     .sort((a, b) => a.date.localeCompare(b.date));
 
   if (sorted.length === 0) {
@@ -157,8 +168,9 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
 
   // The benchmark lines drawn for this metric: the axis must reach them too.
   const benchLines = !bench ? [] : Object.entries(bench)
-    .filter(([k]) => metric === 'fat' ? ['excellent', 'average', 'poor'].includes(k) : ['excellent', 'average', 'low', 'optimal'].includes(k))
-    .map(([, v]) => v as number);
+    .filter(([k]) => metric === 'fat' ? ['excellent', 'average', 'poor'].includes(k) : metric === 'waist' ? ['good', 'high'].includes(k) : ['excellent', 'average', 'low', 'optimal'].includes(k))
+    .map(([, v]) => v as number)
+    .concat(metric === 'waist' && settings?.heightCm ? [settings.heightCm / 2] : []);
 
   const switchLabel = switchDate
     ? format(parseISO(switchDate.slice(0, 10)), sorted.length > 90 ? "MMM ''yy" : 'd MMM')
@@ -333,6 +345,18 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
                     label={{ value: 'Average', position: 'insideTopRight', fontSize: 9, fill: '#F59E0B' }} />
                 </>
               )}
+              {metric === 'waist' && bench && 'high' in bench && (
+                <>
+                  <ReferenceLine y={(bench as {good:number}).good} stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.7}
+                    label={{ value: 'Increased risk', position: 'insideTopRight', fontSize: 9, fill: '#F59E0B' }} />
+                  <ReferenceLine y={(bench as {high:number}).high} stroke="#EF4444" strokeDasharray="3 3" strokeOpacity={0.7}
+                    label={{ value: 'High risk', position: 'insideTopRight', fontSize: 9, fill: '#EF4444' }} />
+                  {settings?.heightCm ? (
+                    <ReferenceLine y={settings.heightCm / 2} stroke="#22C55E" strokeDasharray="3 3" strokeOpacity={0.7}
+                      label={{ value: 'Half your height', position: 'insideBottomRight', fontSize: 9, fill: '#22C55E' }} />
+                  ) : null}
+                </>
+              )}
               {metric === 'water' && bench && 'optimal' in bench && (
                 <>
                   <ReferenceLine y={(bench as {low:number}).low} stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.6}
@@ -398,6 +422,7 @@ export default function BodyCompositionChart({ wellness, activities = [], settin
           {metric === 'muscle' && ' Higher is better — muscle mass declines ~3–8% per decade after 30 without training'}
           {metric === 'water'  && ' Healthy: 50–65% (male) or 45–60% (female) — hydration affects performance and recovery'}
           {metric === 'bone'   && ' Bone mass is relatively stable — weight-bearing exercise and calcium maintain it'}
+          {metric === 'waist'  && ' Measure at navel height after a normal breath out. Under half your height is a simple target'}
           {metric === 'weight' && ' Daily weight from Garmin smart scale — fluctuates ±1–2 kg from hydration'}
         </p>
       )}

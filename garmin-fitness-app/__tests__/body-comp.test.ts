@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bmiCategory, isImpossible, plausible, tightDomain } from '@/lib/body-comp';
+import { bmiCategory, isImpossible, plausible, tightDomain, waistAsOf, waistLimits } from '@/lib/body-comp';
 
 // Regression: one muscle-mass entry of ~360 kg stretched the axis to 360 and
 // flattened the real 30–36 kg readings into a line at the bottom.
@@ -37,5 +37,21 @@ describe('benchmark lines stay on the chart', () => {
 describe('BMI band', () => {
   it('labels the WHO ranges at their edges', () => {
     expect([18.4, 24.4, 25, 30].map(bmiCategory)).toEqual(['Underweight', 'Normal weight', 'Overweight', 'Obese']);
+  });
+});
+
+describe('waist over time', () => {
+  const readings = [{ date: '2026-12-01', waist_cm: 97 }, { date: '2027-02-01', waist_cm: 94.5 }, { date: '2027-03-01', waist_cm: 970 }];
+  it('uses the latest reading on or before the date, else the fallback', () => {
+    expect(waistAsOf(readings, '2026-11-30', 100)).toBe(100);
+    expect(waistAsOf(readings, '2026-12-15', 100)).toBe(97);
+    expect(waistAsOf(readings, '2027-02-01', 100)).toBe(94.5);
+  });
+  it('ignores an impossible reading (970) and keeps the last real one', () => {
+    expect(waistAsOf(readings, '2027-04-01', 100)).toBe(94.5);
+  });
+  it('has the standard action levels', () => {
+    expect(waistLimits('male')).toEqual({ increased: 94, high: 102 });
+    expect(waistLimits('female')).toEqual({ increased: 80, high: 88 });
   });
 });

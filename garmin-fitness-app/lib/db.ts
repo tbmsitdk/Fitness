@@ -61,6 +61,8 @@ export async function initializeDatabase() {
   await sql`ALTER TABLE wellness ADD COLUMN IF NOT EXISTS body_water_pct DECIMAL(5,2)`;
   await sql`ALTER TABLE wellness ADD COLUMN IF NOT EXISTS visceral_fat INTEGER`;
   await sql`ALTER TABLE wellness ADD COLUMN IF NOT EXISTS metabolic_age INTEGER`;
+  // Tape-measure waist, entered by hand (never written by an importer)
+  await sql`ALTER TABLE wellness ADD COLUMN IF NOT EXISTS waist_cm DECIMAL(5,1)`;
   // Which scale produced a body-composition row. Garmin (Index S2) reports
   // Tanita-style muscle mass — fat-free mass minus bone, including organs and
   // all body water. Scanfit reports SKELETAL muscle mass, roughly 60% of that
@@ -654,6 +656,7 @@ export function coerceWellness(row: any) {
     visceral_fat:   row.visceral_fat   != null ? Number(row.visceral_fat)   : null,
     body_comp_source: row.body_comp_source != null ? String(row.body_comp_source) : null,
     metabolic_age:  row.metabolic_age  != null ? Number(row.metabolic_age)  : null,
+    waist_cm:       row.waist_cm       != null ? Number(row.waist_cm)       : null,
     flights_climbed:             row.flights_climbed             != null ? Number(row.flights_climbed)             : null,
     respiratory_rate:            row.respiratory_rate            != null ? Number(row.respiratory_rate)            : null,
     walking_asymmetry_pct:       row.walking_asymmetry_pct       != null ? Number(row.walking_asymmetry_pct)       : null,

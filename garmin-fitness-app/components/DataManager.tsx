@@ -24,6 +24,7 @@ interface WellnessRow {
   body_battery: number | null;
   stress_score: number | null;
   body_fat_pct: number | null;
+  waist_cm?: number | null;
   hrv_rmssd: number | null;
   vo2max: number | null;
   fitness_age: number | null;
@@ -218,6 +219,7 @@ const MANUAL_FIELD_GROUPS: { group: string; fields: { key: string; label: string
       { key: 'weight_kg',      label: 'Weight (kg)',    step: '0.1' },
       { key: 'body_fat_pct',   label: 'Body fat %',     step: '0.1' },
       { key: 'body_water_pct', label: 'Body water %',   step: '0.1' },
+      { key: 'waist_cm',       label: 'Waist (cm)',     step: '0.5' },
       { key: 'muscle_mass_kg', label: 'Muscle mass (kg)', step: '0.1' },
       { key: 'bone_mass_kg',   label: 'Bone mass (kg)', step: '0.01' },
       { key: 'visceral_fat',   label: 'Visceral fat',   step: '1'   },
@@ -414,6 +416,7 @@ function WellnessTable() {
     { key: 'muscle_mass_kg', label: 'Muscle mass (kg)' },
     { key: 'bone_mass_kg', label: 'Bone mass (kg)' },
     { key: 'body_water_pct', label: 'Body water %' },
+    { key: 'waist_cm', label: 'Waist (cm)' },
     { key: 'visceral_fat', label: 'Visceral fat' },
     { key: 'metabolic_age', label: 'Metabolic age' },
     { key: 'flights_climbed', label: 'Floors climbed' },

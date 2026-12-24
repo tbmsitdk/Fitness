@@ -55,3 +55,15 @@ describe('HUNT history shows both measures', () => {
     expect(h[0].watch).not.toBeNull();
   });
 });
+
+describe('HUNT history follows the measured waist', () => {
+  it('uses each month\'s own waist reading, so a smaller waist raises the fitness estimate', () => {
+    const settings = { ...DEFAULT_SETTINGS, birthDate: '1969-06-01', waistCm: 100, paFrequency: 3, paIntensity: 10, paDuration: 1.5 };
+    const rows = [
+      { date: '2026-10-05', vo2max: 42, resting_hr: 54, waist_cm: 100 },
+      { date: '2026-11-20', vo2max: 42, resting_hr: 54, waist_cm: 90 },
+    ] as WellnessRecord[];
+    const [oct, nov] = huntHistory(rows, settings, new Date('2026-01-01'));
+    expect(nov.questionnaire!).toBeLessThan(oct.questionnaire!); // lower fitness age
+  });
+});

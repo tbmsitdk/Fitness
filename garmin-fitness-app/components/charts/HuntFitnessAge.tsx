@@ -6,6 +6,7 @@ import type { WellnessRecord } from '@/types';
 import { getAge, type UserSettings } from '@/lib/settings';
 import { INPUT_WINDOW_DAYS, windowedValue } from '@/lib/longevity';
 import { fitnessAgeLabel, huntFitnessAge, huntHistory, huntVo2peak, missingHuntInputs, type HuntInputs } from '@/lib/fitness-age';
+import { waistAsOf } from '@/lib/body-comp';
 import TrendLabel from '@/components/TrendLabel';
 
 const TOOLTIP_STYLE = { background: 'hsl(240 10% 7%)', border: '1px solid hsl(240 3.7% 13%)', borderRadius: '8px', fontSize: 11 };
@@ -21,7 +22,7 @@ export default function HuntFitnessAge({ wellness, settings, cutoff, height = 26
 
   const rhr = windowedValue(wellness.map(w => ({ date: w.date, value: w.resting_hr ?? null })), INPUT_WINDOW_DAYS.restingHr).value;
   const inputs: HuntInputs = {
-    sex: settings.sex, age: getAge(settings), waistCm: settings.waistCm ?? null, restingHr: rhr,
+    sex: settings.sex, age: getAge(settings), waistCm: waistAsOf(wellness, '9999-12-31', settings.waistCm ?? null), restingHr: rhr,
     paFrequency: settings.paFrequency ?? null, paIntensity: settings.paIntensity ?? null, paDuration: settings.paDuration ?? null,
   };
   const est = huntVo2peak(inputs);
@@ -96,7 +97,7 @@ export default function HuntFitnessAge({ wellness, settings, cutoff, height = 26
         <p className="text-[10px] text-muted-foreground/60 italic">
           Fitness age is the age at which the average healthy Norwegian {settings.sex === 'male' ? 'man' : 'woman'} has that VO₂max (HUNT, Loe et al. 2013).
           It measures aerobic fitness, not the ageing of your whole body. The all-inputs history uses your resting heart rate and age at the time,
-          but today&apos;s waist and exercise answers, which are not stored over time. Its formula (Nes et al. 2011) comes from secondary sources.
+          your waist as measured at the time (Data → Wellness; your Settings value before the first entry), and today&apos;s exercise answers. Its formula (Nes et al. 2011) comes from secondary sources.
         </p>
       </div>
     </div>

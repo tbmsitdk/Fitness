@@ -37,6 +37,8 @@ export interface WellnessRecord {
   /** Which scale produced this row's body composition: garmin | garmin_converted | scanfit */
   body_comp_source?: string | null;
   metabolic_age: number | null;
+  /** Waist at navel height in cm, measured by hand. */
+  waist_cm?: number | null;
   stress_score: number | null;
   body_battery: number | null;
   weight_kg: number | null;

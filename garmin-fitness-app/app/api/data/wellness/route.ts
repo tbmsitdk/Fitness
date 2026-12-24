@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
       client.query(`
         SELECT id, date::text, steps, resting_hr, sleep_hours, sleep_score,
                stress_score, body_battery, weight_kg, vo2max, fitness_age, body_fat_pct,
-               muscle_mass_kg, bone_mass_kg, body_water_pct, visceral_fat, metabolic_age,
+               muscle_mass_kg, bone_mass_kg, body_water_pct, visceral_fat, metabolic_age, waist_cm,
                hrv_rmssd, flights_climbed, respiratory_rate, walking_asymmetry_pct,
                walking_speed, walking_double_support_pct, oxygen_saturation, mindful_minutes,
                COALESCE(locked_fields, '[]') as locked_fields
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
       'weight_kg', 'vo2max', 'fitness_age', 'body_fat_pct', 'muscle_mass_kg', 'bone_mass_kg',
       'body_water_pct', 'visceral_fat', 'metabolic_age', 'hrv_rmssd', 'flights_climbed',
       'respiratory_rate', 'walking_asymmetry_pct', 'walking_speed', 'walking_double_support_pct',
-      'oxygen_saturation', 'mindful_minutes',
+      'oxygen_saturation', 'mindful_minutes', 'waist_cm',
     ] as const;
     const records = dataResult.rows.map(row => {
       const out = { ...row };
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       'body_fat_pct', 'muscle_mass_kg', 'bone_mass_kg', 'body_water_pct',
       'visceral_fat', 'metabolic_age', 'flights_climbed', 'respiratory_rate',
       'walking_asymmetry_pct', 'walking_speed', 'walking_double_support_pct',
-      'oxygen_saturation', 'mindful_minutes',
+      'oxygen_saturation', 'mindful_minutes', 'waist_cm',
     ]);
 
     const entries = Object.entries(body.fields ?? {}).filter(
