@@ -24,3 +24,14 @@ describe('fullWeeks', () => {
     expect(fullWeeks(['2026-12-14', '2026-12-07', '2026-11-30'], w => w, now)).toEqual(['2026-11-30', '2026-12-07']);
   });
 });
+
+describe('trend shows where the line starts and ends', () => {
+  it('a steady 50 to 40 fall reads "50 → 40"', () => {
+    const t = summariseTrend([50, 48, 46, 44, 42, 40])!;
+    expect(t.start).toBeCloseTo(50); expect(t.end).toBeCloseTo(40);
+    expect(describeTrend(t, 'ms')).toBe('↘ Decreasing (−10 ms over this period, 50 → 40 ms)');
+  });
+  it('flat series also show the level', () => {
+    expect(describeTrend(summariseTrend([26, 34, 30, 30, 34, 26])!, 'ms')).toBe('→ Roughly flat over this period (30 → 30 ms)');
+  });
+});
