@@ -50,3 +50,19 @@ export function fullWeeks<T>(rows: T[], weekStart: (r: T) => string, now: Date =
     .sort((a, b) => weekStart(a).localeCompare(weekStart(b)))
     .filter(r => now.getTime() - new Date(weekStart(r)).getTime() >= 7 * 86_400_000);
 }
+
+/** Mean of each value and the ones before it (up to `window` entries). Smooths a noisy daily series without looking ahead. */
+export function movingAverage(values: number[], window = 7): number[] {
+  return values.map((_, i) => {
+    const slice = values.slice(Math.max(0, i - window + 1), i + 1);
+    return slice.reduce((s, v) => s + v, 0) / slice.length;
+  });
+}
+
+/** The least-squares straight line through the values, one point per value. Empty when there are fewer than 3. */
+export function fittedLine(values: number[]): number[] {
+  const t = summariseTrend(values);
+  if (!t || values.length < 2) return [];
+  const step = (t.end - t.start) / (values.length - 1);
+  return values.map((_, i) => t.start + step * i);
+}

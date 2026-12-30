@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { describeTrend, fullWeeks, summariseTrend } from '@/lib/trend';
+import { describeTrend, fittedLine, fullWeeks, movingAverage, summariseTrend } from '@/lib/trend';
 
 describe('summariseTrend', () => {
   it('names the direction of a noisy series', () => {
@@ -33,5 +33,21 @@ describe('trend shows where the line starts and ends', () => {
   });
   it('flat series also show the level', () => {
     expect(describeTrend(summariseTrend([26, 34, 30, 30, 34, 26])!, 'ms')).toBe('→ Roughly flat over this period (30 → 30 ms)');
+  });
+});
+
+describe('moving average and fitted line', () => {
+  it('averages the last 7 entries, using fewer at the start', () => {
+    expect(movingAverage([10, 20, 30])).toEqual([10, 15, 20]);
+    expect(movingAverage([1, 1, 1, 1, 1, 1, 1, 8], 7)[7]).toBeCloseTo(2);
+  });
+  it('fits a straight line through noisy calories', () => {
+    const line = fittedLine([2000, 2600, 1800, 2800, 2200, 3000]);
+    expect(line).toHaveLength(6);
+    expect(line[5]).toBeGreaterThan(line[0]);
+    expect(line[2] - line[1]).toBeCloseTo(line[3] - line[2]);
+  });
+  it('gives no line from fewer than 3 points', () => {
+    expect(fittedLine([1, 2])).toEqual([]);
   });
 });

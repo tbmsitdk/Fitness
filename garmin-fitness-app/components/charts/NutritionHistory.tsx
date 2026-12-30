@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, CartesianGrid, Cell, ComposedChart, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,7 @@ import type { WellnessRecord } from '@/types';
 import type { NutritionLog } from '@/lib/nutrition';
 import { historyAverages, historyRows, trendPoints, type HistoryRow, type TotalKey } from '@/lib/nutrition-history';
 import { benchmarkFor, type BenchmarkInput } from '@/lib/nutrition-benchmarks';
+import { fittedLine, movingAverage } from '@/lib/trend';
 import { loadSettings } from '@/lib/settings';
 import { describeNet, energyDays, energySummary, type EnergyDay } from '@/lib/energy-balance';
 
@@ -44,7 +45,10 @@ const dash = <span className="text-muted-foreground/40">—</span>;
 
 function Trend({ rows, def, height, bench }: { rows: HistoryRow[]; def: typeof TRENDS[number]; height: number; bench: BenchmarkInput }) {
   const band = benchmarkFor(def.key, bench);
-  const points = trendPoints(rows, def.key).map(p => ({ ...p, label: format(parseISO(p.date), 'd MMM') }));
+  const raw = trendPoints(rows, def.key);
+  const avg7 = movingAverage(raw.map(p => p.value));
+  const fit = fittedLine(raw.map(p => p.value));
+  const points = raw.map((p, i) => ({ ...p, label: format(parseISO(p.date), 'd MMM'), avg7: Math.round(avg7[i] * 10) / 10, trend: fit[i] != null ? Math.round(fit[i] * 10) / 10 : null }));
   const avg = historyAverages(rows).find(a => a.key === def.key)!;
   return (
     <div>
@@ -64,12 +68,15 @@ function Trend({ rows, def, height, bench }: { rows: HistoryRow[]; def: typeof T
             <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={24} />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={['auto', 'auto']} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => [`${v}${def.unit}`, def.label]} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number, n: string) => [`${v}${def.unit}`, n]} />
             {band && <ReferenceArea y1={band.low} y2={band.high} fill={def.color} fillOpacity={0.22} stroke={def.color} strokeOpacity={0.7} strokeDasharray="4 3" ifOverflow="extendDomain" />}
-            <Line type="monotone" dataKey="value" stroke={def.color} strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="value" name="Day" stroke={def.color} strokeOpacity={0.45} strokeWidth={1.25} dot={{ r: 2, fillOpacity: 0.6 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="avg7" name="7-day average" stroke={def.color} strokeWidth={2.5} dot={false} isAnimationActive={false} />
+            <Line dataKey="trend" name="Trend" stroke="hsl(0 0% 70%)" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={false} isAnimationActive={false} connectNulls />
           </LineChart>
         </ResponsiveContainer>
       )}
+      {points.length >= 3 && <p className="text-[10px] text-muted-foreground/70">Bold line: 7-day average. Dashed: overall trend.</p>}
       {band && <p className="text-[10px] text-muted-foreground/70">{band.note}</p>}
     </div>
   );
@@ -81,6 +88,9 @@ function EnergyBalance({ energy, height }: { energy: EnergyDay[]; height: number
   const points = energy.filter(d => d.net != null)
     .map(d => ({ label: format(parseISO(d.date), 'd MMM'), date: d.date, net: d.net as number, intake: d.intake, burned: d.burned }))
     .reverse();
+  const netAvg = movingAverage(points.map(p => p.net));
+  const netFit = fittedLine(points.map(p => p.net));
+  const pointsWithLines = points.map((p, i) => ({ ...p, avg7: Math.round(netAvg[i]), trend: netFit[i] != null ? Math.round(netFit[i]) : null }));
   const waitingForBurn = energy.some(d => d.intakeStatus === 'complete' && d.burnStatus !== 'final');
   const noBurnAtAll = energy.every(d => d.burnStatus === 'none');
 
@@ -114,17 +124,19 @@ function EnergyBalance({ energy, height }: { energy: EnergyDay[]; height: number
           )}
           {points.length >= 2 && (
             <ResponsiveContainer width="100%" height={height}>
-              <BarChart data={points} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
+              <ComposedChart data={pointsWithLines} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={24} />
                 <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} />
                 <ReferenceLine y={0} stroke="hsl(240 5% 40%)" />
                 <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'hsl(240 3.7% 13%)' }}
-                  formatter={(v: number, _n, item) => [`${describeNet(v)} (${item.payload.intake} in, ${item.payload.burned} burned)`, 'Net']} />
+                  formatter={(v: number, n, item) => n === 'net' ? [`${describeNet(v)} (${item.payload.intake} in, ${item.payload.burned} burned)`, 'Net'] : [`${describeNet(v)}`, n]} />
                 <Bar dataKey="net" isAnimationActive={false} radius={[2, 2, 0, 0]}>
                   {points.map(p => <Cell key={p.date} fill={p.net < 0 ? DEFICIT_COLOR : SURPLUS_COLOR} />)}
                 </Bar>
-              </BarChart>
+                <Line dataKey="avg7" name="7-day average" stroke="hsl(0 0% 92%)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                <Line dataKey="trend" name="Trend" stroke="hsl(0 0% 70%)" strokeWidth={1.5} strokeDasharray="5 3" dot={false} activeDot={false} isAnimationActive={false} connectNulls />
+              </ComposedChart>
             </ResponsiveContainer>
           )}
         </>
